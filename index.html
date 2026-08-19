@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- saved from url=(0063)file:///C:/Users/hogea/Downloads/gemini-code-1787148332225.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Budget Tracker Table</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --border: #e2e8f0;
+      --income: #16a34a;
+      --expense: #dc2626;
+      --primary: #2563eb;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      margin: 0 0 16px 0;
+      font-size: 1.25rem;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+
+    .summary-item {
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+    }
+
+    .summary-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .summary-val {
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .val-income { color: var(--income); }
+    .val-expense { color: var(--expense); }
+
+    /* Inline Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr 140px auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, select, button {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* Ledger Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background-color: var(--bg);
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .td-type {
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .badge-income {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-expense {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      width: auto;
+    }
+
+    .btn-delete:hover {
+      color: var(--expense);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Summary Card -->
+  <div class="card">
+    <h1 id="currentMonth">August 2026 Ledger</h1>
+    <div class="summary-grid">
+      <div class="summary-item">
+        <div class="summary-label">Total Income</div>
+        <div class="summary-val val-income" id="totalIncome">$0.00</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Total Expenses</div>
+        <div class="summary-val val-expense" id="totalExpense">$0.00</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-label">Net Balance</div>
+        <div class="summary-val" id="balance" style="color: rgb(15, 23, 42);">$0.00</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card">
+    <h2>Add Entry</h2>
+    <form id="entryForm" class="form-grid">
+      <div>
+        <select id="type" required="">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+      <div>
+        <input type="text" id="title" placeholder="Description (e.g. Groceries)" required="">
+      </div>
+      <div>
+        <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required="">
+      </div>
+      <div>
+        <button type="submit">Add Row</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card">
+    <h2>Ledger Details</h2>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 15%;">Type</th>
+            <th style="width: 45%;">Description</th>
+            <th style="width: 25%; text-align: right;">Amount</th>
+            <th style="width: 15%; text-align: center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="4" class="empty-msg">No entries added for this month yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const now = new Date();
+    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    
+    const monthNames = ["January", "February", "March", "April", "May", "June", 
+                        "July", "August", "September", "October", "November", "December"];
+    document.getElementById('currentMonth').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()} Ledger`;
+
+    let items = JSON.parse(localStorage.getItem(`balance_${currentMonthKey}`)) || [];
+
+    const form = document.getElementById('entryForm');
+    const totalIncomeEl = document.getElementById('totalIncome');
+    const totalExpenseEl = document.getElementById('totalExpense');
+    const balanceEl = document.getElementById('balance');
+    const tableBody = document.getElementById('tableBody');
+
+    const formatCurrency = (val) => {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+    };
+
+    function updateView() {
+      let income = 0;
+      let expense = 0;
+
+      tableBody.innerHTML = '';
+
+      if (items.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-msg">No entries added for this month yet.</td>
+          </tr>
+        `;
+      } else {
+        items.forEach((item, index) => {
+          if (item.type === 'income') {
+            income += item.amount;
+          } else {
+            expense += item.amount;
+          }
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <span class="td-type ${item.type === 'income' ? 'badge-income' : 'badge-expense'}">
+                ${item.type.toUpperCase()}
+              </span>
+            </td>
+            <td><strong>${item.title}</strong></td>
+            <td class="text-right ${item.type === 'income' ? 'val-income' : 'val-expense'}" style="font-weight: bold;">
+              ${item.type === 'income' ? '+' : '-'}${formatCurrency(item.amount)}
+            </td>
+            <td style="text-align: center;">
+              <button class="btn-delete" onclick="deleteItem(${index})">Remove</button>
+            </td>
+          </tr>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+
+      const balance = income - expense;
+
+      totalIncomeEl.textContent = formatCurrency(income);
+      totalExpenseEl.textContent = formatCurrency(expense);
+      balanceEl.textContent = formatCurrency(balance);
+      balanceEl.style.color = balance >= 0 ? '#0f172a' : 'var(--expense)';
+
+      localStorage.setItem(`balance_${currentMonthKey}`, JSON.stringify(items));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const type = document.getElementById('type').value;
+      const title = document.getElementById('title').value;
+      const amount = Number(document.getElementById('amount').value);
+
+      items.unshift({ type, title, amount });
+      updateView();
+
+      document.getElementById('title').value = '';
+      document.getElementById('amount').value = '';
+    });
+
+    function deleteItem(index) {
+      items.splice(index, 1);
+      updateView();
+    }
+
+    updateView();
+  </script>
+
+</body></html>
