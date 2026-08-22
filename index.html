@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cloud Monthly Budget Ledger</title>
-  <!-- Supabase JS Client -->
+  <title>Monthly Cashflow & Projection Tracker</title>
+  <!-- Supabase & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -15,13 +16,14 @@
       --income: #16a34a;
       --expense: #dc2626;
       --primary: #2563eb;
+      --pending: #d97706;
     }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      max-width: 700px;
+      max-width: 800px;
       margin: 20px auto;
       padding: 0 16px;
     }
@@ -39,6 +41,23 @@
       font-size: 1.25rem;
     }
 
+    /* Starting Balance & Summary */
+    .balance-input-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: #eff6ff;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .balance-input-box label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -53,37 +72,42 @@
     }
 
     .summary-label {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: #64748b;
       margin-bottom: 4px;
     }
 
     .summary-val {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: bold;
     }
 
     .val-income { color: var(--income); }
     .val-expense { color: var(--expense); }
+    .val-pending { color: var(--pending); }
 
+    /* Form Layout */
     .form-grid {
       display: grid;
-      grid-template-columns: 120px 1fr 140px auto;
-      gap: 10px;
+      grid-template-columns: 130px 100px 1fr 110px 100px auto;
+      gap: 8px;
       align-items: center;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 700px) {
       .form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid button {
+        grid-column: span 2;
       }
     }
 
     input, select, button {
-      padding: 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       width: 100%;
       box-sizing: border-box;
     }
@@ -97,39 +121,39 @@
       white-space: nowrap;
     }
 
-    button:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
+    button:hover { opacity: 0.9; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Table */
+    .table-container { overflow-x: auto; }
 
     table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     th, td {
-      padding: 12px 10px;
+      padding: 10px 8px;
       border-bottom: 1px solid var(--border);
     }
 
-    th {
-      background-color: var(--bg);
-      color: #64748b;
-      font-size: 0.85rem;
-    }
+    th { background-color: var(--bg); color: #64748b; font-size: 0.8rem; }
 
-    .td-type {
-      font-size: 0.8rem;
+    .td-badge {
+      font-size: 0.75rem;
       font-weight: bold;
-      padding: 4px 8px;
+      padding: 2px 6px;
       border-radius: 4px;
       display: inline-block;
     }
 
     .badge-income { background-color: #dcfce7; color: #15803d; }
     .badge-expense { background-color: #fee2e2; color: #b91c1c; }
+    .badge-cleared { background-color: #e0f2fe; color: #0369a1; }
+    .badge-pending { background-color: #fef3c7; color: #b45309; }
+
     .text-right { text-align: right; }
 
     .btn-delete {
@@ -137,73 +161,83 @@
       color: #94a3b8;
       border: none;
       cursor: pointer;
-      padding: 4px 8px;
-      font-size: 0.85rem;
-      width: auto;
+      padding: 4px;
+      font-size: 0.8rem;
     }
-
     .btn-delete:hover { color: var(--expense); }
-    .loading-msg { text-align: center; color: #64748b; padding: 20px 0; }
   </style>
 </head>
 <body>
 
-  <!-- Summary Card -->
+  <!-- Current Balance & Overview Card -->
   <div class="card">
-    <h1 id="currentMonth">Monthly Ledger (Cloud Sync)</h1>
+    <h1 id="currentMonth">Monthly Projection Ledger</h1>
+    
+    <div class="balance-input-box">
+      <label for="startingBalance">Current Cash/Bank Balance:</label>
+      <input type="number" id="startingBalance" value="0" step="any" placeholder="Enter starting cash">
+    </div>
+
     <div class="summary-grid">
       <div class="summary-item">
-        <div class="summary-label">Total Income</div>
-        <div class="summary-val val-income" id="totalIncome">$0.00</div>
+        <div class="summary-label">Cleared Balance</div>
+        <div class="summary-val" id="clearedBalance">₱0.00</div>
       </div>
       <div class="summary-item">
-        <div class="summary-label">Total Expenses</div>
-        <div class="summary-val val-expense" id="totalExpense">$0.00</div>
+        <div class="summary-label">Pending Expenses</div>
+        <div class="summary-val val-pending" id="totalPending">₱0.00</div>
       </div>
       <div class="summary-item">
-        <div class="summary-label">Net Balance</div>
-        <div class="summary-val" id="balance">$0.00</div>
+        <div class="summary-label">Projected Month-End</div>
+        <div class="summary-val" id="projectedBalance">₱0.00</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Cashflow Forecast Chart Card -->
+  <div class="card">
+    <h2>Balance Forecast Chart</h2>
+    <div style="position: relative; height: 220px;">
+      <canvas id="forecastChart"></canvas>
     </div>
   </div>
 
   <!-- Form Card -->
   <div class="card">
-    <h2>Add Entry</h2>
+    <h2>Add Entry / Future Expense</h2>
     <form id="entryForm" class="form-grid">
-      <div>
-        <select id="type" required>
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select>
-      </div>
-      <div>
-        <input type="text" id="title" placeholder="Description (e.g. Groceries)" required>
-      </div>
-      <div>
-        <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required>
-      </div>
-      <div>
-        <button type="submit" id="submitBtn">Add Row</button>
-      </div>
+      <input type="date" id="date" required>
+      <select id="type" required>
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+      <input type="text" id="title" placeholder="e.g. Rent, Electricity" required>
+      <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required>
+      <select id="status" required>
+        <option value="pending">Pending (Planned)</option>
+        <option value="cleared">Cleared (Paid)</option>
+      </select>
+      <button type="submit" id="submitBtn">Add</button>
     </form>
   </div>
 
-  <!-- Table Card -->
+  <!-- Ledger Table Card -->
   <div class="card">
-    <h2>Ledger Details</h2>
-    <div style="overflow-x: auto;">
+    <h2>Transactions & Planned Expenses</h2>
+    <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th style="width: 15%;">Type</th>
-            <th style="width: 45%;">Description</th>
-            <th style="width: 25%; text-align: right;">Amount</th>
-            <th style="width: 15%; text-align: center;">Action</th>
+            <th style="width: 15%;">Date</th>
+            <th style="width: 12%;">Type</th>
+            <th style="width: 33%;">Description</th>
+            <th style="width: 15%;">Status</th>
+            <th style="width: 17%; text-align: right;">Amount</th>
+            <th style="width: 8%; text-align: center;"></th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="4" class="loading-msg">Connecting to cloud database...</td></tr>
+          <tr><td colspan="6" style="text-align: center; color: #94a3b8;">Loading data...</td></tr>
         </tbody>
       </table>
     </div>
@@ -211,104 +245,156 @@
 
   <script>
     // --- 1. Supabase Initialization ---
-    // 下記の2つの文字列をSupabaseの管理画面から取得した情報に置き換えてください
-    const SUPABASE_URL = 'https://etohupaegbigjtmzjkyu.supabase.co/';
+    const SUPABASE_URL = 'https://etohupaegbigjtmzjkyu.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0b2h1cGFlZ2JpZ2p0bXpqa3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNDIwODMsImV4cCI6MjEwMjkxODA4M30.ENNK_EMMWbqrsngNI0MgfFOkILPPD-IHhGSMv0iUz30';
-    
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // --- 2. Setup Variables & DOM ---
-    const now = new Date();
-    const monthNames = ["January", "February", "March", "April", "May", "June", 
-                        "July", "August", "September", "October", "November", "December"];
-    document.getElementById('currentMonth').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()} Ledger`;
-
-    const form = document.getElementById('entryForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const totalIncomeEl = document.getElementById('totalIncome');
-    const totalExpenseEl = document.getElementById('totalExpense');
-    const balanceEl = document.getElementById('balance');
-    const tableBody = document.getElementById('tableBody');
+    // Default Date to Today
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('date').value = todayStr;
 
     const formatCurrency = (val) => {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
+      return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(val);
     };
 
-    // --- 3. Fetch Data from Supabase ---
+    // --- 2. Chart Setup ---
+    const ctx = document.getElementById('forecastChart').getContext('2d');
+    let forecastChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Projected Balance (PHP)',
+          data: [],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          fill: true,
+          tension: 0.2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: false } }
+      }
+    });
+
+    // Starting balance persistence
+    const startingBalanceInput = document.getElementById('startingBalance');
+    startingBalanceInput.value = localStorage.getItem('starting_balance') || 0;
+    startingBalanceInput.addEventListener('input', () => {
+      localStorage.setItem('starting_balance', startingBalanceInput.value);
+      loadData();
+    });
+
+    // --- 3. Load & Calculate Cashflow ---
     async function loadData() {
       const { data, error } = await db
         .from('transactions')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('date', { ascending: true });
 
       if (error) {
-        console.error('Fetch Error:', error);
-        tableBody.innerHTML = `<tr><td colspan="4" class="loading-msg" style="color: var(--expense);">Failed to load data. Check console.</td></tr>`;
+        console.error(error);
         return;
       }
 
-      renderTable(data || []);
+      updateView(data || []);
     }
 
-    // --- 4. Render Table UI ---
-    function renderTable(items) {
-      let income = 0;
-      let expense = 0;
+    function updateView(items) {
+      const startingBalance = Number(startingBalanceInput.value) || 0;
+      let currentCleared = startingBalance;
+      let totalPendingExpenses = 0;
+      let projectedBalance = startingBalance;
+
+      const tableBody = document.getElementById('tableBody');
       tableBody.innerHTML = '';
 
+      // Chart data arrays
+      const chartLabels = ['Start'];
+      const chartData = [startingBalance];
+
       if (items.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="4" class="loading-msg">No entries saved yet.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8;">No entries added yet.</td></tr>`;
       } else {
         items.forEach((item) => {
-          if (item.type === 'income') {
-            income += Number(item.amount);
+          const amt = Number(item.amount);
+          const isIncome = item.type === 'income';
+          const isCleared = item.status === 'cleared';
+
+          if (isCleared) {
+            currentCleared += isIncome ? amt : -amt;
           } else {
-            expense += Number(item.amount);
+            if (!isIncome) totalPendingExpenses += amt;
           }
 
+          projectedBalance += isIncome ? amt : -amt;
+
+          // Chart points
+          chartLabels.push(item.date || 'Planned');
+          chartData.push(projectedBalance);
+
+          // Table Row
           const tr = document.createElement('tr');
           tr.innerHTML = `
+            <td style="font-size: 0.85rem; color: #64748b;">${item.date || '-'}</td>
             <td>
-              <span class="td-type ${item.type === 'income' ? 'badge-income' : 'badge-expense'}">
+              <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
                 ${item.type.toUpperCase()}
               </span>
             </td>
             <td><strong>${item.title}</strong></td>
-            <td class="text-right ${item.type === 'income' ? 'val-income' : 'val-expense'}" style="font-weight: bold;">
-              ${item.type === 'income' ? '+' : '-'}${formatCurrency(item.amount)}
+            <td>
+              <span class="td-badge ${isCleared ? 'badge-cleared' : 'badge-pending'}">
+                ${item.status ? item.status.toUpperCase() : 'CLEARED'}
+              </span>
+            </td>
+            <td class="text-right ${isIncome ? 'val-income' : 'val-expense'}" style="font-weight: bold;">
+              ${isIncome ? '+' : '-'}${formatCurrency(amt)}
             </td>
             <td style="text-align: center;">
-              <button class="btn-delete" onclick="deleteEntry('${item.id}')">Remove</button>
+              <button class="btn-delete" onclick="deleteItem('${item.id}')">✕</button>
             </td>
           `;
           tableBody.appendChild(tr);
         });
       }
 
-      const balance = income - expense;
-      totalIncomeEl.textContent = formatCurrency(income);
-      totalExpenseEl.textContent = formatCurrency(expense);
-      balanceEl.textContent = formatCurrency(balance);
-      balanceEl.style.color = balance >= 0 ? '#0f172a' : 'var(--expense)';
+      // Update Summary UI
+      document.getElementById('clearedBalance').textContent = formatCurrency(currentCleared);
+      document.getElementById('totalPending').textContent = formatCurrency(totalPendingExpenses);
+      
+      const projEl = document.getElementById('projectedBalance');
+      projEl.textContent = formatCurrency(projectedBalance);
+      projEl.style.color = projectedBalance >= 0 ? '#0f172a' : 'var(--expense)';
+
+      // Update Chart UI
+      forecastChart.data.labels = chartLabels;
+      forecastChart.data.datasets[0].data = chartData;
+      forecastChart.update();
     }
 
-    // --- 5. Add Entry to Supabase ---
-    form.addEventListener('submit', async (e) => {
+    // --- 4. Add Transaction ---
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       
+      const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving...';
 
+      const date = document.getElementById('date').value;
       const type = document.getElementById('type').value;
       const title = document.getElementById('title').value;
       const amount = Number(document.getElementById('amount').value);
+      const status = document.getElementById('status').value;
 
       const { error } = await db
         .from('transactions')
-        .insert([{ type, title, amount }]);
+        .insert([{ date, type, title, amount, status }]);
 
       if (error) {
-        alert('Failed to save data: ' + error.message);
+        alert('Error: ' + error.message);
       } else {
         document.getElementById('title').value = '';
         document.getElementById('amount').value = '';
@@ -316,26 +402,15 @@
       }
 
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Add Row';
     });
 
-    // --- 6. Delete Entry from Supabase ---
-    async function deleteEntry(id) {
-      if (!confirm('Are you sure you want to delete this entry?')) return;
-
-      const { error } = await db
-        .from('transactions')
-        .delete()
-        .eq('id', id);
-
-      if (error) {
-        alert('Failed to delete entry: ' + error.message);
-      } else {
-        await loadData();
-      }
+    // --- 5. Delete Transaction ---
+    async function deleteItem(id) {
+      if (!confirm('Delete this item?')) return;
+      const { error } = await db.from('transactions').delete().eq('id', id);
+      if (!error) loadData();
     }
 
-    // Initial Load
     loadData();
   </script>
 </body>
