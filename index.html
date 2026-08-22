@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Easy Cashflow Tracker</title>
+  <title>Cash Tracker</title>
   <!-- Supabase & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -12,7 +12,7 @@
     :root {
       --bg: #f0fdf4;
       --card-bg: #ffffff;
-      --text: #0f172a;
+      --text: #1e293b;
       --border: #cbd5e1;
       --income: #16a34a;
       --expense: #dc2626;
@@ -21,7 +21,7 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f1f5f9;
       color: var(--text);
       max-width: 800px;
@@ -31,29 +31,30 @@
 
     .card {
       background: var(--card-bg);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
       margin-bottom: 16px;
+      border: 3px solid #e2e8f0;
     }
 
     h1,
     h2 {
       margin: 0 0 12px 0;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
     }
 
     /* 褒めるトースト通知 */
     #praiseBox {
       display: none;
       background: #fef08a;
-      border: 2px solid #eab308;
+      border: 3px dashed #eab308;
       color: #854d0e;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 16px;
       text-align: center;
       font-weight: bold;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       margin-bottom: 16px;
       animation: pop 0.3s ease-out;
     }
@@ -73,27 +74,26 @@
     /* 算数学習エリア */
     .math-explanation {
       background: #f8fafc;
-      border: 2px dashed #94a3b8;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 16px;
-      font-size: 0.95rem;
+      border: 3px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 1rem;
     }
 
     .math-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-family: monospace;
-      font-size: 1rem;
+      margin-bottom: 8px;
+      font-size: 1.05rem;
     }
 
     .math-row.total {
-      border-top: 2px solid #0f172a;
-      padding-top: 6px;
+      border-top: 3px solid #0f172a;
+      padding-top: 8px;
       font-weight: bold;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
     }
 
     .balance-input-box {
@@ -102,50 +102,73 @@
       gap: 6px;
       margin-bottom: 16px;
       background: #e0f2fe;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid #bae6fd;
     }
 
     .balance-input-box label {
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 1rem;
     }
 
-    /* Form Layout */
+    /* Soft Kid-Friendly Form */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
     .form-grid .full-width {
       grid-column: span 2;
     }
 
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #475569;
+    }
+
     input,
-    select,
-    button {
+    select {
       padding: 12px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
       font-size: 1rem;
       width: 100%;
       box-sizing: border-box;
+      background: #f8fafc;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
     }
 
     button.btn-add {
-      background: #16a34a;
+      background: #22c55e;
       color: white;
       border: none;
+      border-radius: 14px;
+      padding: 14px;
       font-weight: bold;
       font-size: 1.1rem;
       cursor: pointer;
       box-shadow: 0 4px 0 #15803d;
+      transition: all 0.1s;
     }
 
     button.btn-add:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #15803d;
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #15803d;
     }
 
     /* Table */
@@ -157,7 +180,7 @@
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
 
     th,
@@ -170,7 +193,7 @@
       font-size: 0.8rem;
       font-weight: bold;
       padding: 4px 8px;
-      border-radius: 6px;
+      border-radius: 8px;
       display: inline-block;
     }
 
@@ -198,9 +221,9 @@
       background: #fee2e2;
       color: #b91c1c;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
   </style>
@@ -209,30 +232,30 @@
 <body>
 
   <!-- 褒める通知ボックス -->
-  <div id="praiseBox">🌟 Magaling! (Great job!) Registered successfully! 🎉</div>
+  <div id="praiseBox">🎈 Yay! Saved successfully! / Ang galing! Naitala na! 🎉</div>
 
   <!-- Current Balance & Math Overview Card -->
   <div class="card">
-    <h1>💵 Money Tracker / Pagsubaybay sa Pera</h1>
+    <h1>🐷 My Money Box / Ang Aking Wallet</h1>
 
     <div class="balance-input-box">
-      <label for="startingBalance">1. Current Cash in Hand / Pera ngayon:</label>
+      <label for="startingBalance">💰 Money I Have Now / Pera ko ngayon:</label>
       <input type="number" id="startingBalance" value="0" step="any" placeholder="₱0.00">
     </div>
 
     <!-- 算数の学習・計算式の見える化エリア -->
-    <h2>🧮 Math Calculation / Paano Kinakalkula:</h2>
+    <h2>🧮 Let's Count! / Mag-compute Tayo:</h2>
     <div class="math-explanation">
       <div class="math-row">
-        <span>Current Money (Pera):</span>
+        <span>💵 Money Now (Pera):</span>
         <span id="mathStart">₱0.00</span>
       </div>
       <div class="math-row" style="color: var(--expense);">
-        <span>- Planned Expenses (Gastos):</span>
+        <span>➖ Next Expenses (Bawas):</span>
         <span id="mathPending">- ₱0.00</span>
       </div>
       <div class="math-row total" id="mathTotalRow">
-        <span>= Money Left (Natitira):</span>
+        <span>🟰 Leftover (Natitira):</span>
         <span id="mathProjected">₱0.00</span>
       </div>
     </div>
@@ -240,7 +263,7 @@
 
   <!-- Cashflow Forecast Chart Card -->
   <div class="card">
-    <h2>📈 Money Trend / Graph ng Pera</h2>
+    <h2>📈 Money Graph / Graph ng Pera</h2>
     <div style="position: relative; height: 180px;">
       <canvas id="forecastChart"></canvas>
     </div>
@@ -248,38 +271,47 @@
 
   <!-- Form Card -->
   <div class="card">
-    <h2>➕ Add New Item / Magdagdag</h2>
+    <h2>📝 Add Something New / Magdagdag ng Bago</h2>
     <form id="entryForm" class="form-grid">
-      <div>
-        <label style="font-size:0.8rem;">Date / Petsa</label>
+
+      <div class="field-group">
+        <span class="field-label">📅 Date / Petsa</span>
         <input type="date" id="date" required>
       </div>
-      <div>
-        <label style="font-size:0.8rem;">Type / Uri</label>
+
+      <div class="field-group">
+        <span class="field-label">❓ Plus or Minus? / Ano ito?</span>
         <select id="type" required>
-          <option value="expense">💸 Expense (Gastos)</option>
-          <option value="income">💰 Income (Kikitain)</option>
+          <option value="expense">💸 Expense / Bawas (Gastos)</option>
+          <option value="income">💰 Income / Dagdag (Kita)</option>
         </select>
       </div>
-      <div class="full-width">
-        <input type="text" id="title" placeholder="Description / Ano ito? (e.g. Rent, Food)" required>
+
+      <div class="field-group full-width">
+        <span class="field-label">✏️ What is it for? / Para saan ito?</span>
+        <input type="text" id="title" placeholder="e.g. Snacks, Toys, Electricity / Pagkain, Laruan" required>
       </div>
-      <div>
-        <input type="number" id="amount" placeholder="Amount / ₱" min="0.01" step="any" required>
+
+      <div class="field-group">
+        <span class="field-label">💵 How much? / Magkano?</span>
+        <input type="number" id="amount" placeholder="₱0.00" min="0.01" step="any" required>
       </div>
-      <div>
+
+      <div class="field-group">
+        <span class="field-label">⚙️ Paid yet? / Bayad na ba?</span>
         <select id="status" required>
-          <option value="pending">⏳ Plan (Plano)</option>
-          <option value="cleared">✅ Paid (Bayad na)</option>
+          <option value="pending">⏳ Next time / Plano pa</option>
+          <option value="cleared">✅ Done / Bayad na</option>
         </select>
       </div>
-      <button type="submit" id="submitBtn" class="form-grid full-width btn-add">➕ Save / Itala これを保存</button>
+
+      <button type="submit" id="submitBtn" class="form-grid full-width btn-add">🌟 Save This! / Itala Ito!</button>
     </form>
   </div>
 
   <!-- Ledger Table Card -->
   <div class="card">
-    <h2>📋 History / Listahan</h2>
+    <h2>📋 History List / Talaan ng Pera</h2>
     <div class="table-container">
       <table>
         <thead>
@@ -294,7 +326,7 @@
         </thead>
         <tbody id="tableBody">
           <tr>
-            <td colspan="6" style="text-align: center; color: #94a3b8;">Loading...</td>
+            <td colspan="6" style="text-align: center; color: #94a3b8;">Loading... / Sandali lamang...</td>
           </tr>
         </tbody>
       </table>
@@ -313,12 +345,12 @@
       return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(val);
     };
 
-    // --- 褒めるメッセージのリスト ---
+    // --- 子ども向け褒めるメッセージ ---
     const praiseMessages = [
-      "🌟 Magaling! (Great job!) Saved successfully! 🎉",
-      "👏 Napakahusay! (Awesome!) You are managing money well! 💰",
-      "👍 Salamat! (Thank you!) Keeping track is smart! 🧠",
-      "✨ Ang galing! (Fantastic!) Step by step! 🐾"
+      "🎈 Yay! Great job! / Ang galing mo! 🎉",
+      "🌟 Wow, you are super smart! / Ang talino mo! 🧠",
+      "👏 Awesome saving skills! / Napakahusay! 💰",
+      "✨ Step by step, good job! / Dahan-dahan pero mahusay! 🐾"
     ];
 
     function showPraise() {
@@ -341,7 +373,7 @@
           borderColor: '#16a34a',
           backgroundColor: 'rgba(22, 163, 74, 0.1)',
           fill: true,
-          tension: 0.2
+          tension: 0.3
         }]
       },
       options: {
@@ -399,16 +431,16 @@
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td style="font-size: 0.8rem; color: #64748b;">${item.date || '-'}</td>
+            <td style="font-size: 0.85rem; color: #64748b;">${item.date || '-'}</td>
             <td>
               <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
-                ${isIncome ? '💰 In' : '💸 Out'}
+                ${isIncome ? '💰 +In' : '💸 -Out'}
               </span>
             </td>
             <td><strong>${item.title}</strong></td>
             <td>
               <span class="td-badge ${item.status === 'cleared' ? 'badge-cleared' : 'badge-pending'}">
-                ${item.status === 'cleared' ? '✅ Paid' : '⏳ Plan'}
+                ${item.status === 'cleared' ? '✅ Done' : '⏳ Next'}
               </span>
             </td>
             <td style="text-align: right; font-weight: bold; color: ${isIncome ? 'var(--income)' : 'var(--expense)'}">
@@ -432,10 +464,10 @@
       const mathRow = document.getElementById('mathTotalRow');
       if (projectedBalance < 0) {
         mathRow.style.color = 'var(--expense)';
-        mathProjEl.textContent += ' ⚠️ Danger! (Kulang)';
+        mathProjEl.textContent += ' ⚠️ Be careful! (Kulang)';
       } else {
         mathRow.style.color = 'var(--income)';
-        mathProjEl.textContent += ' 😊 Safe! (Sapat)';
+        mathProjEl.textContent += ' 😊 Good job! (Sapat)';
       }
 
       // Chart Update
@@ -466,7 +498,7 @@
       } else {
         document.getElementById('title').value = '';
         document.getElementById('amount').value = '';
-        showPraise(); // 褒める演出を呼び出す
+        showPraise();
         await loadData();
       }
 
