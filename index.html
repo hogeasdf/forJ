@@ -296,9 +296,13 @@
         <span>💵 Money Now (Pera):</span>
         <span id="mathStart">₱0.00</span>
       </div>
+      <div class="math-row" style="color: var(--income);">
+        <span>➕ Next Income (Dagdag):</span>
+        <span id="mathPendingIncome">+ ₱0.00</span>
+      </div>
       <div class="math-row" style="color: var(--expense);">
         <span>➖ Next Expenses (Bawas):</span>
-        <span id="mathPending">- ₱0.00</span>
+        <span id="mathPendingExpense">- ₱0.00</span>
       </div>
       <div class="math-row total" id="mathTotalRow">
         <span>🟰 Leftover (Natitira):</span>
@@ -491,13 +495,14 @@
 
     function updateView(items) {
       const startingBalance = Number(startingBalanceInput.value) || 0;
-      let totalPendingExpenses = 0;
-      let projectedBalance = startingBalance;
+      let pendingIncome = 0;   // 今後入る予定のお金
+      let pendingExpense = 0;  // 今後払う予定のお金
 
       const tableBody = document.getElementById('tableBody');
       tableBody.innerHTML = '';
 
       const chartLabels = ['Start'];
+      let runningBalance = startingBalance;
       const chartData = [startingBalance];
 
       if (items.length === 0) {
@@ -507,14 +512,19 @@
           const amt = Number(item.amount);
           const isIncome = item.type === 'income';
 
-          if (!isIncome && item.status !== 'cleared') {
-            totalPendingExpenses += amt;
+          // 未完了（pending）データのみを今後のお金として集計
+          if (item.status !== 'cleared') {
+            if (isIncome) {
+              pendingIncome += amt;
+            } else {
+              pendingExpense += amt;
+            }
           }
 
-          projectedBalance += isIncome ? amt : -amt;
-
+          // グラフ用残高推移の計算
+          runningBalance += isIncome ? amt : -amt;
           chartLabels.push(escapeHtml(item.date) || 'Planned');
-          chartData.push(projectedBalance);
+          chartData.push(runningBalance);
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
@@ -544,9 +554,13 @@
         });
       }
 
-      // --- 算数の式を表示に反映 ---
+      // --- 算数の式を正確に計算 ---
+      // 着地残高 ＝ 現在の現金 ＋ 入る予定 － 払う予定
+      const projectedBalance = startingBalance + pendingIncome - pendingExpense;
+
       document.getElementById('mathStart').textContent = formatCurrency(startingBalance);
-      document.getElementById('mathPending').textContent = `- ${formatCurrency(totalPendingExpenses)}`;
+      document.getElementById('mathPendingIncome').textContent = `+ ${formatCurrency(pendingIncome)}`;
+      document.getElementById('mathPendingExpense').textContent = `- ${formatCurrency(pendingExpense)}`;
 
       const mathProjEl = document.getElementById('mathProjected');
       mathProjEl.textContent = formatCurrency(projectedBalance);
