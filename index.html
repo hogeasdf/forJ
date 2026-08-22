@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monthly Cashflow & Projection Tracker</title>
+  <title>Easy Cashflow Tracker</title>
   <!-- Supabase & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f0fdf4;
       --card-bg: #ffffff;
       --text: #0f172a;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --income: #16a34a;
       --expense: #dc2626;
       --primary: #2563eb;
@@ -21,111 +22,136 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      background-color: #f1f5f9;
       color: var(--text);
       max-width: 800px;
-      margin: 20px auto;
-      padding: 0 16px;
+      margin: 10px auto;
+      padding: 0 12px;
     }
 
     .card {
       background: var(--card-bg);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.1rem;
+    }
+
+    /* 褒めるトースト通知 */
+    #praiseBox {
+      display: none;
+      background: #fef08a;
+      border: 2px solid #eab308;
+      color: #854d0e;
+      padding: 12px;
       border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-      margin-bottom: 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      animation: pop 0.3s ease-out;
     }
 
-    h1, h2 {
-      margin: 0 0 16px 0;
-      font-size: 1.25rem;
+    @keyframes pop {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
     }
 
-    /* Starting Balance & Summary */
+    /* 算数学習エリア */
+    .math-explanation {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .math-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: monospace;
+      font-size: 1rem;
+    }
+
+    .math-row.total {
+      border-top: 2px solid #0f172a;
+      padding-top: 6px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
     .balance-input-box {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      gap: 6px;
       margin-bottom: 16px;
-      background: #eff6ff;
+      background: #e0f2fe;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: 12px;
     }
 
     .balance-input-box label {
       font-weight: bold;
-      font-size: 0.9rem;
-      white-space: nowrap;
+      font-size: 0.95rem;
     }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      text-align: center;
-    }
-
-    .summary-item {
-      padding: 12px;
-      background: var(--bg);
-      border-radius: 8px;
-    }
-
-    .summary-label {
-      font-size: 0.75rem;
-      color: #64748b;
-      margin-bottom: 4px;
-    }
-
-    .summary-val {
-      font-size: 1.1rem;
-      font-weight: bold;
-    }
-
-    .val-income { color: var(--income); }
-    .val-expense { color: var(--expense); }
-    .val-pending { color: var(--pending); }
 
     /* Form Layout */
     .form-grid {
       display: grid;
-      grid-template-columns: 130px 100px 1fr 110px 100px auto;
-      gap: 8px;
-      align-items: center;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    @media (max-width: 700px) {
-      .form-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .form-grid button {
-        grid-column: span 2;
-      }
+    .form-grid .full-width {
+      grid-column: span 2;
     }
 
-    input, select, button {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
+    input,
+    select,
+    button {
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
       width: 100%;
       box-sizing: border-box;
     }
 
-    button {
-      background: var(--primary);
+    button.btn-add {
+      background: #16a34a;
       color: white;
       border: none;
       font-weight: bold;
+      font-size: 1.1rem;
       cursor: pointer;
-      white-space: nowrap;
+      box-shadow: 0 4px 0 #15803d;
     }
 
-    button:hover { opacity: 0.9; }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    button.btn-add:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #15803d;
+    }
 
     /* Table */
-    .table-container { overflow-x: auto; }
+    .table-container {
+      overflow-x: auto;
+    }
 
     table {
       width: 100%;
@@ -134,128 +160,174 @@
       font-size: 0.9rem;
     }
 
-    th, td {
-      padding: 10px 8px;
+    th,
+    td {
+      padding: 10px 6px;
       border-bottom: 1px solid var(--border);
     }
 
-    th { background-color: var(--bg); color: #64748b; font-size: 0.8rem; }
-
     .td-badge {
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       font-weight: bold;
-      padding: 2px 6px;
-      border-radius: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
       display: inline-block;
     }
 
-    .badge-income { background-color: #dcfce7; color: #15803d; }
-    .badge-expense { background-color: #fee2e2; color: #b91c1c; }
-    .badge-cleared { background-color: #e0f2fe; color: #0369a1; }
-    .badge-pending { background-color: #fef3c7; color: #b45309; }
+    .badge-income {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
 
-    .text-right { text-align: right; }
+    .badge-expense {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-cleared {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-pending {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
 
     .btn-delete {
-      background: transparent;
-      color: #94a3b8;
+      background: #fee2e2;
+      color: #b91c1c;
       border: none;
-      cursor: pointer;
-      padding: 4px;
+      border-radius: 6px;
+      padding: 6px 10px;
       font-size: 0.8rem;
+      cursor: pointer;
     }
-    .btn-delete:hover { color: var(--expense); }
   </style>
 </head>
+
 <body>
 
-  <!-- Current Balance & Overview Card -->
+  <!-- 褒める通知ボックス -->
+  <div id="praiseBox">🌟 Magaling! (Great job!) Registered successfully! 🎉</div>
+
+  <!-- Current Balance & Math Overview Card -->
   <div class="card">
-    <h1 id="currentMonth">Monthly Projection Ledger</h1>
-    
+    <h1>💵 Money Tracker / Pagsubaybay sa Pera</h1>
+
     <div class="balance-input-box">
-      <label for="startingBalance">Current Cash/Bank Balance:</label>
-      <input type="number" id="startingBalance" value="0" step="any" placeholder="Enter starting cash">
+      <label for="startingBalance">1. Current Cash in Hand / Pera ngayon:</label>
+      <input type="number" id="startingBalance" value="0" step="any" placeholder="₱0.00">
     </div>
 
-    <div class="summary-grid">
-      <div class="summary-item">
-        <div class="summary-label">Cleared Balance</div>
-        <div class="summary-val" id="clearedBalance">₱0.00</div>
+    <!-- 算数の学習・計算式の見える化エリア -->
+    <h2>🧮 Math Calculation / Paano Kinakalkula:</h2>
+    <div class="math-explanation">
+      <div class="math-row">
+        <span>Current Money (Pera):</span>
+        <span id="mathStart">₱0.00</span>
       </div>
-      <div class="summary-item">
-        <div class="summary-label">Pending Expenses</div>
-        <div class="summary-val val-pending" id="totalPending">₱0.00</div>
+      <div class="math-row" style="color: var(--expense);">
+        <span>- Planned Expenses (Gastos):</span>
+        <span id="mathPending">- ₱0.00</span>
       </div>
-      <div class="summary-item">
-        <div class="summary-label">Projected Month-End</div>
-        <div class="summary-val" id="projectedBalance">₱0.00</div>
+      <div class="math-row total" id="mathTotalRow">
+        <span>= Money Left (Natitira):</span>
+        <span id="mathProjected">₱0.00</span>
       </div>
     </div>
   </div>
 
   <!-- Cashflow Forecast Chart Card -->
   <div class="card">
-    <h2>Balance Forecast Chart</h2>
-    <div style="position: relative; height: 220px;">
+    <h2>📈 Money Trend / Graph ng Pera</h2>
+    <div style="position: relative; height: 180px;">
       <canvas id="forecastChart"></canvas>
     </div>
   </div>
 
   <!-- Form Card -->
   <div class="card">
-    <h2>Add Entry / Future Expense</h2>
+    <h2>➕ Add New Item / Magdagdag</h2>
     <form id="entryForm" class="form-grid">
-      <input type="date" id="date" required>
-      <select id="type" required>
-        <option value="expense">Expense</option>
-        <option value="income">Income</option>
-      </select>
-      <input type="text" id="title" placeholder="e.g. Rent, Electricity" required>
-      <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required>
-      <select id="status" required>
-        <option value="pending">Pending (Planned)</option>
-        <option value="cleared">Cleared (Paid)</option>
-      </select>
-      <button type="submit" id="submitBtn">Add</button>
+      <div>
+        <label style="font-size:0.8rem;">Date / Petsa</label>
+        <input type="date" id="date" required>
+      </div>
+      <div>
+        <label style="font-size:0.8rem;">Type / Uri</label>
+        <select id="type" required>
+          <option value="expense">💸 Expense (Gastos)</option>
+          <option value="income">💰 Income (Kikitain)</option>
+        </select>
+      </div>
+      <div class="full-width">
+        <input type="text" id="title" placeholder="Description / Ano ito? (e.g. Rent, Food)" required>
+      </div>
+      <div>
+        <input type="number" id="amount" placeholder="Amount / ₱" min="0.01" step="any" required>
+      </div>
+      <div>
+        <select id="status" required>
+          <option value="pending">⏳ Plan (Plano)</option>
+          <option value="cleared">✅ Paid (Bayad na)</option>
+        </select>
+      </div>
+      <button type="submit" id="submitBtn" class="form-grid full-width btn-add">➕ Save / Itala これを保存</button>
     </form>
   </div>
 
   <!-- Ledger Table Card -->
   <div class="card">
-    <h2>Transactions & Planned Expenses</h2>
+    <h2>📋 History / Listahan</h2>
     <div class="table-container">
       <table>
         <thead>
           <tr>
-            <th style="width: 15%;">Date</th>
-            <th style="width: 12%;">Type</th>
-            <th style="width: 33%;">Description</th>
-            <th style="width: 15%;">Status</th>
-            <th style="width: 17%; text-align: right;">Amount</th>
-            <th style="width: 8%; text-align: center;"></th>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Item</th>
+            <th>Status</th>
+            <th style="text-align: right;">Amount</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="6" style="text-align: center; color: #94a3b8;">Loading data...</td></tr>
+          <tr>
+            <td colspan="6" style="text-align: center; color: #94a3b8;">Loading...</td>
+          </tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <script>
-    // --- 1. Supabase Initialization ---
+    // --- 1. Supabase Config ---
     const SUPABASE_URL = 'https://etohupaegbigjtmzjkyu.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0b2h1cGFlZ2JpZ2p0bXpqa3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNDIwODMsImV4cCI6MjEwMjkxODA4M30.ENNK_EMMWbqrsngNI0MgfFOkILPPD-IHhGSMv0iUz30';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Default Date to Today
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('date').value = todayStr;
+    document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
     const formatCurrency = (val) => {
       return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(val);
     };
+
+    // --- 褒めるメッセージのリスト ---
+    const praiseMessages = [
+      "🌟 Magaling! (Great job!) Saved successfully! 🎉",
+      "👏 Napakahusay! (Awesome!) You are managing money well! 💰",
+      "👍 Salamat! (Thank you!) Keeping track is smart! 🧠",
+      "✨ Ang galing! (Fantastic!) Step by step! 🐾"
+    ];
+
+    function showPraise() {
+      const box = document.getElementById('praiseBox');
+      const randomMsg = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+      box.textContent = randomMsg;
+      box.style.display = 'block';
+      setTimeout(() => { box.style.display = 'none'; }, 3500);
+    }
 
     // --- 2. Chart Setup ---
     const ctx = document.getElementById('forecastChart').getContext('2d');
@@ -264,10 +336,10 @@
       data: {
         labels: [],
         datasets: [{
-          label: 'Projected Balance (PHP)',
+          label: 'Money (₱)',
           data: [],
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          borderColor: '#16a34a',
+          backgroundColor: 'rgba(22, 163, 74, 0.1)',
           fill: true,
           tension: 0.2
         }]
@@ -280,7 +352,6 @@
       }
     });
 
-    // Starting balance persistence
     const startingBalanceInput = document.getElementById('startingBalance');
     startingBalanceInput.value = localStorage.getItem('starting_balance') || 0;
     startingBalanceInput.addEventListener('input', () => {
@@ -288,98 +359,95 @@
       loadData();
     });
 
-    // --- 3. Load & Calculate Cashflow ---
+    // --- 3. Load & Math Calculation ---
     async function loadData() {
       const { data, error } = await db
         .from('transactions')
         .select('*')
         .order('date', { ascending: true });
 
-      if (error) {
-        console.error(error);
-        return;
-      }
-
+      if (error) return;
       updateView(data || []);
     }
 
     function updateView(items) {
       const startingBalance = Number(startingBalanceInput.value) || 0;
-      let currentCleared = startingBalance;
       let totalPendingExpenses = 0;
       let projectedBalance = startingBalance;
 
       const tableBody = document.getElementById('tableBody');
       tableBody.innerHTML = '';
 
-      // Chart data arrays
       const chartLabels = ['Start'];
       const chartData = [startingBalance];
 
       if (items.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8;">No entries added yet.</td></tr>`;
+        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8;">No records yet / Wala pang nakatala.</td></tr>`;
       } else {
         items.forEach((item) => {
           const amt = Number(item.amount);
           const isIncome = item.type === 'income';
-          const isCleared = item.status === 'cleared';
 
-          if (isCleared) {
-            currentCleared += isIncome ? amt : -amt;
-          } else {
-            if (!isIncome) totalPendingExpenses += amt;
+          if (!isIncome && item.status !== 'cleared') {
+            totalPendingExpenses += amt;
           }
 
           projectedBalance += isIncome ? amt : -amt;
 
-          // Chart points
           chartLabels.push(item.date || 'Planned');
           chartData.push(projectedBalance);
 
-          // Table Row
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td style="font-size: 0.85rem; color: #64748b;">${item.date || '-'}</td>
+            <td style="font-size: 0.8rem; color: #64748b;">${item.date || '-'}</td>
             <td>
               <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
-                ${item.type.toUpperCase()}
+                ${isIncome ? '💰 In' : '💸 Out'}
               </span>
             </td>
             <td><strong>${item.title}</strong></td>
             <td>
-              <span class="td-badge ${isCleared ? 'badge-cleared' : 'badge-pending'}">
-                ${item.status ? item.status.toUpperCase() : 'CLEARED'}
+              <span class="td-badge ${item.status === 'cleared' ? 'badge-cleared' : 'badge-pending'}">
+                ${item.status === 'cleared' ? '✅ Paid' : '⏳ Plan'}
               </span>
             </td>
-            <td class="text-right ${isIncome ? 'val-income' : 'val-expense'}" style="font-weight: bold;">
+            <td style="text-align: right; font-weight: bold; color: ${isIncome ? 'var(--income)' : 'var(--expense)'}">
               ${isIncome ? '+' : '-'}${formatCurrency(amt)}
             </td>
             <td style="text-align: center;">
-              <button class="btn-delete" onclick="deleteItem('${item.id}')">✕</button>
+              <button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️</button>
             </td>
           `;
           tableBody.appendChild(tr);
         });
       }
 
-      // Update Summary UI
-      document.getElementById('clearedBalance').textContent = formatCurrency(currentCleared);
-      document.getElementById('totalPending').textContent = formatCurrency(totalPendingExpenses);
-      
-      const projEl = document.getElementById('projectedBalance');
-      projEl.textContent = formatCurrency(projectedBalance);
-      projEl.style.color = projectedBalance >= 0 ? '#0f172a' : 'var(--expense)';
+      // --- 算数の式を表示に反映 ---
+      document.getElementById('mathStart').textContent = formatCurrency(startingBalance);
+      document.getElementById('mathPending').textContent = `- ${formatCurrency(totalPendingExpenses)}`;
 
-      // Update Chart UI
+      const mathProjEl = document.getElementById('mathProjected');
+      mathProjEl.textContent = formatCurrency(projectedBalance);
+
+      const mathRow = document.getElementById('mathTotalRow');
+      if (projectedBalance < 0) {
+        mathRow.style.color = 'var(--expense)';
+        mathProjEl.textContent += ' ⚠️ Danger! (Kulang)';
+      } else {
+        mathRow.style.color = 'var(--income)';
+        mathProjEl.textContent += ' 😊 Safe! (Sapat)';
+      }
+
+      // Chart Update
       forecastChart.data.labels = chartLabels;
       forecastChart.data.datasets[0].data = chartData;
       forecastChart.update();
     }
 
-    // --- 4. Add Transaction ---
+    // --- 4. Add Entry & Trigger Praise ---
     document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      
+
       const submitBtn = document.getElementById('submitBtn');
       submitBtn.disabled = true;
 
@@ -398,15 +466,15 @@
       } else {
         document.getElementById('title').value = '';
         document.getElementById('amount').value = '';
+        showPraise(); // 褒める演出を呼び出す
         await loadData();
       }
 
       submitBtn.disabled = false;
     });
 
-    // --- 5. Delete Transaction ---
     async function deleteItem(id) {
-      if (!confirm('Delete this item?')) return;
+      if (!confirm('Delete this / Burahin?')) return;
       const { error } = await db.from('transactions').delete().eq('id', id);
       if (!error) loadData();
     }
@@ -414,4 +482,5 @@
     loadData();
   </script>
 </body>
+
 </html>
