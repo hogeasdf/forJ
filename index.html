@@ -177,6 +177,12 @@
       box-shadow: 0 1px 0 #15803d;
     }
 
+    button.btn-add:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
     button.btn-cancel {
       display: none;
       background: #94a3b8;
@@ -387,6 +393,17 @@
 
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
+    // XSS エスケープ関数
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const formatCurrency = (val) => {
       return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(val);
     };
@@ -442,7 +459,8 @@
       const { data, error } = await db
         .from('transactions')
         .select('*')
-        .order('date', { ascending: true });
+        .order('date', { ascending: true })
+        .order('id', { ascending: true }); // ソート順の厳密化
 
       if (error) return;
       rawData = data || [];
@@ -473,18 +491,18 @@
 
           projectedBalance += isIncome ? amt : -amt;
 
-          chartLabels.push(item.date || 'Planned');
+          chartLabels.push(escapeHtml(item.date) || 'Planned');
           chartData.push(projectedBalance);
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td style="font-size: 0.85rem; color: #64748b;">${item.date || '-'}</td>
+            <td style="font-size: 0.85rem; color: #64748b;">${escapeHtml(item.date) || '-'}</td>
             <td>
               <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
                 ${isIncome ? '💰 +In' : '💸 -Out'}
               </span>
             </td>
-            <td><strong>${item.title}</strong></td>
+            <td><strong>${escapeHtml(item.title)}</strong></td>
             <td>
               <span class="td-badge ${item.status === 'cleared' ? 'badge-cleared' : 'badge-pending'}">
                 ${item.status === 'cleared' ? '✅ Done' : '⏳ Next'}
@@ -560,7 +578,11 @@
       e.preventDefault();
 
       const submitBtn = document.getElementById('submitBtn');
+      const originalBtnText = submitBtn.textContent;
+
+      // 送信中の視覚フィードバック
       submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Saving... / Naitatala...';
 
       const date = document.getElementById('date').value;
       const type = document.getElementById('type').value;
@@ -587,6 +609,7 @@
 
       if (resultError) {
         alert('Error: ' + resultError.message);
+        submitBtn.textContent = originalBtnText;
       } else {
         showPraise();
         resetForm();
