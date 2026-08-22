@@ -153,7 +153,13 @@
       background: #ffffff;
     }
 
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
     button.btn-add {
+      flex: 1;
       background: #22c55e;
       color: white;
       border: none;
@@ -169,6 +175,24 @@
     button.btn-add:active {
       transform: translateY(3px);
       box-shadow: 0 1px 0 #15803d;
+    }
+
+    button.btn-cancel {
+      display: none;
+      background: #94a3b8;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #475569;
+    }
+
+    button.btn-cancel:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #475569;
     }
 
     /* Table */
@@ -217,12 +241,28 @@
       color: #b45309;
     }
 
+    .action-btns {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
     .btn-delete {
       background: #fee2e2;
       color: #b91c1c;
       border: none;
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       font-size: 0.9rem;
       cursor: pointer;
     }
@@ -271,7 +311,7 @@
 
   <!-- Form Card -->
   <div class="card">
-    <h2>📝 Add Something New / Magdagdag ng Bago</h2>
+    <h2 id="formTitle">📝 Add Something New / Magdagdag ng Bago</h2>
     <form id="entryForm" class="form-grid">
 
       <div class="field-group">
@@ -305,7 +345,10 @@
         </select>
       </div>
 
-      <button type="submit" id="submitBtn" class="form-grid full-width btn-add">🌟 Save This! / Itala Ito!</button>
+      <div class="full-width btn-group">
+        <button type="submit" id="submitBtn" class="btn-add">🌟 Save This! / Itala Ito!</button>
+        <button type="button" id="cancelBtn" class="btn-cancel" onclick="resetForm()">❌ Cancel</button>
+      </div>
     </form>
   </div>
 
@@ -321,7 +364,7 @@
             <th>Item</th>
             <th>Status</th>
             <th style="text-align: right;">Amount</th>
-            <th></th>
+            <th style="text-align: center;">Action</th>
           </tr>
         </thead>
         <tbody id="tableBody">
@@ -339,6 +382,9 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0b2h1cGFlZ2JpZ2p0bXpqa3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNDIwODMsImV4cCI6MjEwMjkxODA4M30.ENNK_EMMWbqrsngNI0MgfFOkILPPD-IHhGSMv0iUz30';
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    let rawData = [];
+    let editingId = null;
+
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
     const formatCurrency = (val) => {
@@ -347,7 +393,7 @@
 
     // --- 子ども向け褒めるメッセージ ---
     const praiseMessages = [
-      "🎈 Yay! Great job! / Ang galing mo! 🎉",
+      "🎈 Yay! Saved successfully! / Ang galing mo! 🎉",
       "🌟 Wow, you are super smart! / Ang talino mo! 🧠",
       "👏 Awesome saving skills! / Napakahusay! 💰",
       "✨ Step by step, good job! / Dahan-dahan pero mahusay! 🐾"
@@ -399,7 +445,8 @@
         .order('date', { ascending: true });
 
       if (error) return;
-      updateView(data || []);
+      rawData = data || [];
+      updateView(rawData);
     }
 
     function updateView(items) {
@@ -447,7 +494,10 @@
               ${isIncome ? '+' : '-'}${formatCurrency(amt)}
             </td>
             <td style="text-align: center;">
-              <button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️</button>
+              <div class="action-btns">
+                <button class="btn-edit" onclick="startEdit('${item.id}')">✏️</button>
+                <button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️</button>
+              </div>
             </td>
           `;
           tableBody.appendChild(tr);
@@ -476,7 +526,36 @@
       forecastChart.update();
     }
 
-    // --- 4. Add Entry & Trigger Praise ---
+    // --- 4. Edit Record ---
+    function startEdit(id) {
+      const item = rawData.find(r => String(r.id) === String(id));
+      if (!item) return;
+
+      editingId = id;
+      document.getElementById('date').value = item.date || '';
+      document.getElementById('type').value = item.type;
+      document.getElementById('title').value = item.title;
+      document.getElementById('amount').value = item.amount;
+      document.getElementById('status').value = item.status || 'pending';
+
+      document.getElementById('formTitle').textContent = '✏️ Edit This Item / Baguhin Ito';
+      document.getElementById('submitBtn').textContent = '🔄 Update! / Palitan!';
+      document.getElementById('cancelBtn').style.display = 'block';
+
+      // フォームへスクロール
+      document.getElementById('entryForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById('entryForm').reset();
+      document.getElementById('date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('formTitle').textContent = '📝 Add Something New / Magdagdag ng Bago';
+      document.getElementById('submitBtn').textContent = '🌟 Save This! / Itala Ito!';
+      document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    // --- 5. Add / Update Entry & Trigger Praise ---
     document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -489,16 +568,28 @@
       const amount = Number(document.getElementById('amount').value);
       const status = document.getElementById('status').value;
 
-      const { error } = await db
-        .from('transactions')
-        .insert([{ date, type, title, amount, status }]);
+      let resultError = null;
 
-      if (error) {
-        alert('Error: ' + error.message);
+      if (editingId) {
+        // 更新 (UPDATE)
+        const { error } = await db
+          .from('transactions')
+          .update({ date, type, title, amount, status })
+          .eq('id', editingId);
+        resultError = error;
       } else {
-        document.getElementById('title').value = '';
-        document.getElementById('amount').value = '';
+        // 新規登録 (INSERT)
+        const { error } = await db
+          .from('transactions')
+          .insert([{ date, type, title, amount, status }]);
+        resultError = error;
+      }
+
+      if (resultError) {
+        alert('Error: ' + resultError.message);
+      } else {
         showPraise();
+        resetForm();
         await loadData();
       }
 
@@ -508,7 +599,10 @@
     async function deleteItem(id) {
       if (!confirm('Delete this / Burahin?')) return;
       const { error } = await db.from('transactions').delete().eq('id', id);
-      if (!error) loadData();
+      if (!error) {
+        if (editingId === id) resetForm();
+        loadData();
+      }
     }
 
     loadData();
