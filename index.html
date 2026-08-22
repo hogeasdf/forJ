@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<!-- saved from url=(0063)file:///C:/Users/hogea/Downloads/gemini-code-1787148332225.html -->
-<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monthly Budget Tracker Table</title>
+  <title>Cloud Monthly Budget Ledger</title>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -37,7 +39,6 @@
       font-size: 1.25rem;
     }
 
-    /* Summary Grid */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -65,7 +66,6 @@
     .val-income { color: var(--income); }
     .val-expense { color: var(--expense); }
 
-    /* Inline Form */
     .form-grid {
       display: grid;
       grid-template-columns: 120px 1fr 140px auto;
@@ -97,13 +97,9 @@
       white-space: nowrap;
     }
 
-    button:hover {
-      opacity: 0.9;
-    }
-
-    /* Ledger Table */
-    .table-container {
-      overflow-x: auto;
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
     }
 
     table {
@@ -121,7 +117,6 @@
     th {
       background-color: var(--bg);
       color: #64748b;
-      font-weight: 600;
       font-size: 0.85rem;
     }
 
@@ -133,19 +128,9 @@
       display: inline-block;
     }
 
-    .badge-income {
-      background-color: #dcfce7;
-      color: #15803d;
-    }
-
-    .badge-expense {
-      background-color: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .text-right {
-      text-align: right;
-    }
+    .badge-income { background-color: #dcfce7; color: #15803d; }
+    .badge-expense { background-color: #fee2e2; color: #b91c1c; }
+    .text-right { text-align: right; }
 
     .btn-delete {
       background: transparent;
@@ -157,22 +142,15 @@
       width: auto;
     }
 
-    .btn-delete:hover {
-      color: var(--expense);
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: #94a3b8;
-      padding: 20px 0;
-    }
+    .btn-delete:hover { color: var(--expense); }
+    .loading-msg { text-align: center; color: #64748b; padding: 20px 0; }
   </style>
 </head>
 <body>
 
   <!-- Summary Card -->
   <div class="card">
-    <h1 id="currentMonth">August 2026 Ledger</h1>
+    <h1 id="currentMonth">Monthly Ledger (Cloud Sync)</h1>
     <div class="summary-grid">
       <div class="summary-item">
         <div class="summary-label">Total Income</div>
@@ -184,7 +162,7 @@
       </div>
       <div class="summary-item">
         <div class="summary-label">Net Balance</div>
-        <div class="summary-val" id="balance" style="color: rgb(15, 23, 42);">$0.00</div>
+        <div class="summary-val" id="balance">$0.00</div>
       </div>
     </div>
   </div>
@@ -194,19 +172,19 @@
     <h2>Add Entry</h2>
     <form id="entryForm" class="form-grid">
       <div>
-        <select id="type" required="">
+        <select id="type" required>
           <option value="expense">Expense</option>
           <option value="income">Income</option>
         </select>
       </div>
       <div>
-        <input type="text" id="title" placeholder="Description (e.g. Groceries)" required="">
+        <input type="text" id="title" placeholder="Description (e.g. Groceries)" required>
       </div>
       <div>
-        <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required="">
+        <input type="number" id="amount" placeholder="Amount" min="0.01" step="any" required>
       </div>
       <div>
-        <button type="submit">Add Row</button>
+        <button type="submit" id="submitBtn">Add Row</button>
       </div>
     </form>
   </div>
@@ -214,7 +192,7 @@
   <!-- Table Card -->
   <div class="card">
     <h2>Ledger Details</h2>
-    <div class="table-container">
+    <div style="overflow-x: auto;">
       <table>
         <thead>
           <tr>
@@ -225,25 +203,29 @@
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr>
-            <td colspan="4" class="empty-msg">No entries added for this month yet.</td>
-          </tr>
+          <tr><td colspan="4" class="loading-msg">Connecting to cloud database...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <script>
-    const now = new Date();
-    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    // --- 1. Supabase Initialization ---
+    // 下記の2つの文字列をSupabaseの管理画面から取得した情報に置き換えてください
+    const SUPABASE_URL = 'https://etohupaegbigjtmzjkyu.supabase.co/rest/v1/';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0b2h1cGFlZ2JpZ2p0bXpqa3l1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNDIwODMsImV4cCI6MjEwMjkxODA4M30.ENNK_EMMWbqrsngNI0MgfFOkILPPD-IHhGSMv0iUz30
+';
     
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // --- 2. Setup Variables & DOM ---
+    const now = new Date();
     const monthNames = ["January", "February", "March", "April", "May", "June", 
                         "July", "August", "September", "October", "November", "December"];
     document.getElementById('currentMonth').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()} Ledger`;
 
-    let items = JSON.parse(localStorage.getItem(`balance_${currentMonthKey}`)) || [];
-
     const form = document.getElementById('entryForm');
+    const submitBtn = document.getElementById('submitBtn');
     const totalIncomeEl = document.getElementById('totalIncome');
     const totalExpenseEl = document.getElementById('totalExpense');
     const balanceEl = document.getElementById('balance');
@@ -253,24 +235,36 @@
       return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
     };
 
-    function updateView() {
+    // --- 3. Fetch Data from Supabase ---
+    async function loadData() {
+      const { data, error } = await db
+        .from('transactions')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Fetch Error:', error);
+        tableBody.innerHTML = `<tr><td colspan="4" class="loading-msg" style="color: var(--expense);">Failed to load data. Check console.</td></tr>`;
+        return;
+      }
+
+      renderTable(data || []);
+    }
+
+    // --- 4. Render Table UI ---
+    function renderTable(items) {
       let income = 0;
       let expense = 0;
-
       tableBody.innerHTML = '';
 
       if (items.length === 0) {
-        tableBody.innerHTML = `
-          <tr>
-            <td colspan="4" class="empty-msg">No entries added for this month yet.</td>
-          </tr>
-        `;
+        tableBody.innerHTML = `<tr><td colspan="4" class="loading-msg">No entries saved yet.</td></tr>`;
       } else {
-        items.forEach((item, index) => {
+        items.forEach((item) => {
           if (item.type === 'income') {
-            income += item.amount;
+            income += Number(item.amount);
           } else {
-            expense += item.amount;
+            expense += Number(item.amount);
           }
 
           const tr = document.createElement('tr');
@@ -285,44 +279,65 @@
               ${item.type === 'income' ? '+' : '-'}${formatCurrency(item.amount)}
             </td>
             <td style="text-align: center;">
-              <button class="btn-delete" onclick="deleteItem(${index})">Remove</button>
+              <button class="btn-delete" onclick="deleteEntry('${item.id}')">Remove</button>
             </td>
-          </tr>
           `;
           tableBody.appendChild(tr);
         });
       }
 
       const balance = income - expense;
-
       totalIncomeEl.textContent = formatCurrency(income);
       totalExpenseEl.textContent = formatCurrency(expense);
       balanceEl.textContent = formatCurrency(balance);
       balanceEl.style.color = balance >= 0 ? '#0f172a' : 'var(--expense)';
-
-      localStorage.setItem(`balance_${currentMonthKey}`, JSON.stringify(items));
     }
 
-    form.addEventListener('submit', (e) => {
+    // --- 5. Add Entry to Supabase ---
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
       const type = document.getElementById('type').value;
       const title = document.getElementById('title').value;
       const amount = Number(document.getElementById('amount').value);
 
-      items.unshift({ type, title, amount });
-      updateView();
+      const { error } = await db
+        .from('transactions')
+        .insert([{ type, title, amount }]);
 
-      document.getElementById('title').value = '';
-      document.getElementById('amount').value = '';
+      if (error) {
+        alert('Failed to save data: ' + error.message);
+      } else {
+        document.getElementById('title').value = '';
+        document.getElementById('amount').value = '';
+        await loadData();
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Add Row';
     });
 
-    function deleteItem(index) {
-      items.splice(index, 1);
-      updateView();
+    // --- 6. Delete Entry from Supabase ---
+    async function deleteEntry(id) {
+      if (!confirm('Are you sure you want to delete this entry?')) return;
+
+      const { error } = await db
+        .from('transactions')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert('Failed to delete entry: ' + error.message);
+      } else {
+        await loadData();
+      }
     }
 
-    updateView();
+    // Initial Load
+    loadData();
   </script>
-
-</body></html>
+</body>
+</html>
