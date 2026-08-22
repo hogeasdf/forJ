@@ -33,11 +33,15 @@ A simple, user-friendly, and educational monthly budget tracker built with HTML,
 
 
 * **☁️ Supabase Cloud Storage / クラウドデータ保存 / Cloud Data Storage**
-* Real-time sync with Supabase PostgreSQL database for reliable multi-device tracking.
-* Supabaseと連携し、データをクラウドにリアルタイムで保存します。
-* Nakakonekta sa Supabase para sa ligtas at mabilis na pagtatago ng datos.
+* Real-time sync with Supabase PostgreSQL database for reliable multi-device tracking. Starting balance is also synced.
+* Supabaseと連携し、データをクラウドにリアルタイムで保存します。所持金（Starting Balance）もデバイス間で同期されます。
+* Nakakonekta sa Supabase para sa ligtas at mabilis na pagtatago ng datos. Naka-save na rin ang starting balance.
 
 
+* **🔒 Security & UX Enhancements / セキュリティとUXの向上 / Seguridad at UX**
+* Built-in XSS protection and visual feedback during data submission.
+* XSS対策による安全なデータ表示と、保存中のステータス表示（ボタンのフィードバック）に対応しています。
+* May kasamang XSS protection at nagpapakita ng status kapag nagse-save ng datos.
 
 ---
 
@@ -58,9 +62,14 @@ CREATE TABLE IF NOT EXISTS transactions (
   status text DEFAULT 'pending'
 );
 
+CREATE TABLE IF NOT EXISTS settings (
+  key text PRIMARY KEY,
+  value text NOT NULL
+);
+
 -- Disable RLS for testing/simple setups
 ALTER TABLE transactions DISABLE ROW LEVEL SECURITY;
-
+ALTER TABLE settings DISABLE ROW LEVEL SECURITY;
 ```
 
 ### 2. Configure Credentials
