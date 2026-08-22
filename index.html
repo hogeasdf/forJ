@@ -448,19 +448,41 @@
     });
 
     const startingBalanceInput = document.getElementById('startingBalance');
-    startingBalanceInput.value = localStorage.getItem('starting_balance') || 0;
-    startingBalanceInput.addEventListener('input', () => {
-      localStorage.setItem('starting_balance', startingBalanceInput.value);
+
+    // --- 所持金（Starting Balance）の DB 連携 ---
+    async function fetchStartingBalance() {
+      const { data, error } = await db
+        .from('settings')
+        .select('value')
+        .eq('key', 'starting_balance')
+        .single();
+
+      if (data && data.value !== undefined) {
+        startingBalanceInput.value = data.value;
+      }
+    }
+
+    async function updateStartingBalanceInDB(val) {
+      await db
+        .from('settings')
+        .upsert({ key: 'starting_balance', value: String(val) });
+    }
+
+    startingBalanceInput.addEventListener('change', async () => {
+      const val = Number(startingBalanceInput.value) || 0;
+      await updateStartingBalanceInDB(val);
       loadData();
     });
 
     // --- 3. Load & Math Calculation ---
     async function loadData() {
+      await fetchStartingBalance();
+
       const { data, error } = await db
         .from('transactions')
         .select('*')
         .order('date', { ascending: true })
-        .order('id', { ascending: true }); // ソート順の厳密化
+        .order('id', { ascending: true });
 
       if (error) return;
       rawData = data || [];
