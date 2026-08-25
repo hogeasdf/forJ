@@ -332,7 +332,7 @@
       <div class="field-group">
         <span class="field-label">❓ Plus or Minus? / Ano ito?</span>
         <select id="type" required>
-          <option value="expense">💸 Expense / Bawas (Gastos)</option>
+          <option value="expense">🛍️ Expense / Bawas (Gastos)</option>
           <option value="income">💰 Income / Dagdag (Kita)</option>
         </select>
       </div>
@@ -493,6 +493,20 @@
       updateView(rawData);
     }
 
+    function getExpenseIcon(title) {
+      const t = (title || '').toLowerCase();
+      if (t.includes('water') || t.includes('tubig')) return '💧';
+      if (t.includes('ice') || t.includes('yelo')) return '🧊';
+      if (t.includes('rice') || t.includes('bigas') || t.includes('kanin')) return '🍚';
+      if (t.includes('snack') || t.includes('food') || t.includes('pagkain') || t.includes('candy')) return '🍭';
+      if (t.includes('toy') || t.includes('laruan') || t.includes('game')) return '🧸';
+      if (t.includes('electric') || t.includes('kuryente') || t.includes('bill')) return '💡';
+      if (t.includes('cloth') || t.includes('damit')) return '👕';
+      if (t.includes('school') || t.includes('book') || t.includes('pen')) return '🖍️';
+      if (t.includes('marlboro') || t.includes('cigar') || t.includes('yosi') || t.includes('smoke')) return '🚬';
+      return '🛍️';
+    }
+
     function updateView(items) {
       const startingBalance = Number(startingBalanceInput.value) || 0;
       let pendingIncome = 0;   // 今後入る予定のお金
@@ -531,7 +545,7 @@
             <td style="font-size: 0.85rem; color: #64748b;">${escapeHtml(item.date) || '-'}</td>
             <td>
               <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
-                ${isIncome ? '💰 +In' : '💸 -Out'}
+                ${isIncome ? '💰 +In' : getExpenseIcon(item.title) + ' -Out'}
               </span>
             </td>
             <td><strong>${escapeHtml(item.title)}</strong></td>
