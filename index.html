@@ -22,10 +22,10 @@
 
     body {
       font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f1f5f9;
+      background-color: #eef7ed;
       color: var(--text);
-      max-width: 800px;
-      margin: 10px auto;
+      max-width: 500px;
+      margin: 12px auto;
       padding: 0 12px;
     }
 
@@ -201,76 +201,132 @@
       box-shadow: 0 1px 0 #475569;
     }
 
-    /* Table */
-    .table-container {
-      overflow-x: auto;
+    /* リスト（Card Layout for History） */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.95rem;
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      gap: 10px;
     }
 
-    th,
-    td {
-      padding: 10px 6px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .td-badge {
-      font-size: 0.8rem;
-      font-weight: bold;
+    .date-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       padding: 4px 8px;
-      border-radius: 8px;
-      display: inline-block;
+      min-width: 44px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #334155;
+      line-height: 1.1;
     }
 
-    .badge-income {
+    .date-badge .day {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .item-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #1e293b;
+    }
+
+    .item-category-icon {
+      font-size: 1.2rem;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      width: fit-content;
+    }
+
+    .status-cleared {
       background-color: #dcfce7;
       color: #15803d;
     }
 
-    .badge-expense {
-      background-color: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .badge-cleared {
-      background-color: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .badge-pending {
+    .status-pending {
       background-color: #fef3c7;
       color: #b45309;
+    }
+
+    .item-amount {
+      font-size: 1.05rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .amount-income {
+      color: var(--income);
+    }
+
+    .amount-expense {
+      color: var(--expense);
     }
 
     .action-btns {
       display: flex;
       gap: 4px;
+    }
+
+    .btn-edit,
+    .btn-delete {
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.1s;
     }
 
     .btn-edit {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.9rem;
-      cursor: pointer;
+      background: #3b82f6;
+      color: white;
     }
 
     .btn-delete {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 0.9rem;
-      cursor: pointer;
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-edit:active,
+    .btn-delete:active {
+      transform: scale(0.9);
     }
 
     /* Mobile Responsive (Android/iOS) */
@@ -287,14 +343,6 @@
       button.btn-add, button.btn-cancel {
         width: 100%;
         margin-bottom: 8px;
-      }
-      th, td {
-        padding: 8px 4px;
-        font-size: 0.85rem;
-      }
-      .td-badge {
-        padding: 3px 6px;
-        font-size: 0.75rem;
       }
       h1 {
         font-size: 1.1rem;
@@ -393,27 +441,11 @@
     </form>
   </div>
 
-  <!-- Ledger Table Card -->
+  <!-- Ledger Card List -->
   <div class="card">
     <h2>📋 History List / Talaan ng Pera</h2>
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Item</th>
-            <th>Status</th>
-            <th style="text-align: right;">Amount</th>
-            <th style="text-align: center;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr>
-            <td colspan="6" style="text-align: center; color: #94a3b8;">Loading... / Sandali lamang...</td>
-          </tr>
-        </tbody>
-      </table>
+    <div id="historyList" class="history-list">
+      <div style="text-align: center; color: #94a3b8; padding: 20px;">Loading... / Sandali lamang...</div>
     </div>
   </div>
 
@@ -545,15 +577,15 @@
       let pendingIncome = 0;   // 今後入る予定のお金
       let pendingExpense = 0;  // 今後払う予定のお金
 
-      const tableBody = document.getElementById('tableBody');
-      tableBody.innerHTML = '';
+      const historyList = document.getElementById('historyList');
+      historyList.innerHTML = '';
 
       const chartLabels = ['Start'];
       let runningBalance = startingBalance;
       const chartData = [startingBalance];
 
       if (items.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #94a3b8;">No records yet / Wala pang nakatala.</td></tr>`;
+        historyList.innerHTML = `<div style="text-align: center; color: #94a3b8; padding: 20px;">No records yet / Wala pang nakatala.</div>`;
       } else {
         items.forEach((item) => {
           const amt = Number(item.amount);
@@ -573,31 +605,47 @@
           chartLabels.push(escapeHtml(item.date) || 'Planned');
           chartData.push(runningBalance);
 
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td style="font-size: 0.85rem; color: #64748b;">${escapeHtml(item.date) || '-'}</td>
-            <td>
-              <span class="td-badge ${isIncome ? 'badge-income' : 'badge-expense'}">
-                ${isIncome ? '💰 +In' : getExpenseIcon(item.title) + ' -Out'}
-              </span>
-            </td>
-            <td><strong>${escapeHtml(item.title)}</strong></td>
-            <td>
-              <span class="td-badge ${item.status === 'cleared' ? 'badge-cleared' : 'badge-pending'}">
-                ${item.status === 'cleared' ? '✅ Done' : '⏳ Next'}
-              </span>
-            </td>
-            <td style="text-align: right; font-weight: bold; color: ${isIncome ? 'var(--income)' : 'var(--expense)'}">
-              ${isIncome ? '+' : '-'}${formatCurrency(amt)}
-            </td>
-            <td style="text-align: center;">
-              <div class="action-btns">
-                <button class="btn-edit" onclick="startEdit('${item.id}')">✏️</button>
-                <button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️</button>
+          // 日付バッジ用フォーマット (例: OCT 25)
+          let dateBadge = { month: '-', day: '-' };
+          if (item.date) {
+            const d = new Date(item.date);
+            if (!isNaN(d.getTime())) {
+              dateBadge.month = d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
+              dateBadge.day = d.getDate();
+            }
+          }
+          const icon = isIncome ? '💰' : getExpenseIcon(item.title);
+
+          const itemEl = document.createElement('div');
+          itemEl.className = 'history-item';
+          itemEl.innerHTML = `
+            <div class="date-badge">
+              <span>${dateBadge.month}</span>
+              <span class="day">${dateBadge.day}</span>
+            </div>
+            
+            <div class="item-main">
+              <div class="item-title-row">
+                <span>${escapeHtml(item.title)}</span>
+                <span class="item-category-icon">${icon}</span>
               </div>
-            </td>
+              <div>
+                <span class="status-badge ${item.status === 'cleared' ? 'status-cleared' : 'status-pending'}">
+                  ${item.status === 'cleared' ? '✅ Done' : '⏳ Next'}
+                </span>
+              </div>
+            </div>
+
+            <div class="item-amount ${isIncome ? 'amount-income' : 'amount-expense'}">
+              ${isIncome ? '+' : '-'}${formatCurrency(amt)}
+            </div>
+
+            <div class="action-btns">
+              <button class="btn-edit" onclick="startEdit('${item.id}')" title="Edit">✏️</button>
+              <button class="btn-delete" onclick="deleteItem('${item.id}')" title="Delete">🗑️</button>
+            </div>
           `;
-          tableBody.appendChild(tr);
+          historyList.appendChild(itemEl);
         });
       }
 
