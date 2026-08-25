@@ -272,6 +272,37 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
+
+    /* Mobile Responsive (Android/iOS) */
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid .full-width {
+        grid-column: 1;
+      }
+      .btn-group {
+        flex-direction: column;
+      }
+      button.btn-add, button.btn-cancel {
+        width: 100%;
+        margin-bottom: 8px;
+      }
+      th, td {
+        padding: 8px 4px;
+        font-size: 0.85rem;
+      }
+      .td-badge {
+        padding: 3px 6px;
+        font-size: 0.75rem;
+      }
+      h1 {
+        font-size: 1.1rem;
+      }
+      h2 {
+        font-size: 1rem;
+      }
+    }
   </style>
 </head>
 
