@@ -495,15 +495,15 @@
 
     function getExpenseIcon(title) {
       const t = (title || '').toLowerCase();
+      if (t.includes('marlboro') || t.includes('cigar') || t.includes('yosi') || t.includes('smoke')) return '🚬';
       if (t.includes('water') || t.includes('tubig')) return '💧';
-      if (t.includes('ice') || t.includes('yelo')) return '🧊';
       if (t.includes('rice') || t.includes('bigas') || t.includes('kanin')) return '🍚';
+      if (t.includes('ice') || t.includes('yelo')) return '🧊';
       if (t.includes('snack') || t.includes('food') || t.includes('pagkain') || t.includes('candy')) return '🍭';
       if (t.includes('toy') || t.includes('laruan') || t.includes('game')) return '🧸';
       if (t.includes('electric') || t.includes('kuryente') || t.includes('bill')) return '💡';
       if (t.includes('cloth') || t.includes('damit')) return '👕';
       if (t.includes('school') || t.includes('book') || t.includes('pen')) return '🖍️';
-      if (t.includes('marlboro') || t.includes('cigar') || t.includes('yosi') || t.includes('smoke')) return '🚬';
       return '🛍️';
     }
 
