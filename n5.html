@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nihongo N5 Starter - Greetings & Shopping</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts for clean Japanese text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .jp-font {
+      font-family: "Noto Sans JP", sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
+
+  <!-- =====================================================================
+       CONFIGURATION: Replace these two values with your Supabase credentials
+       ===================================================================== -->
+  <script>
+    const SUPABASE_URL = "https://lrwzfmlmhhwcrkaxpzgj.supabase.co/rest/v1/";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxyd3pmbWxtaGh3Y3JrYXhwemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODU3NTQsImV4cCI6MjExMTI2MTc1NH0.Ms3MUsiAwEdVS0zlFIeYcelyLT40fNosiSKr6SfjLl8";
+  </script>
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 shadow-md sticky top-0 z-20">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5">
+          <span>🇯🇵</span> Nihongo N5 Starter
+        </h1>
+        <p class="text-xs text-blue-100">Kaya mo 'yan! Daily Greetings & Shopping</p>
+      </div>
+      <div id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/20 font-medium">
+        Checking sync...
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-24">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+      <div id="toast-inner" class="bg-emerald-600 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">Saved!</span>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TAB 1 (MAIN): N5 QUIZ & ACHIEVEMENT TEST (Positive Greetings & Shopping)
+         ===================================================================== -->
+    <section id="tab-quiz" class="tab-content space-y-4">
+
+      <!-- Mode Switcher: Quick 5-Q Quiz vs 20-Q Achievement Test -->
+      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100 grid grid-cols-2 gap-1.5">
+        <button id="mode-btn-quick" onclick="switchQuizMode('quick')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
+          ⚡ Quick Quiz (5Q)
+        </button>
+        <button id="mode-btn-test" onclick="switchQuizMode('test')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+          🏅 Achievement Test (20Q)
+        </button>
+      </div>
+
+      <!-- Quiz Active View -->
+      <div id="quiz-active-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span id="quiz-progress-text" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+            Question 1 / 5
+          </span>
+          <span id="quiz-score-live" class="text-xs font-semibold text-slate-500">Score: 0</span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%;"></div>
+        </div>
+
+        <!-- Prompt Box (Short Romaji Primary + Kana + Scene Illustration) -->
+        <div class="text-center py-4 px-3 bg-slate-50 rounded-2xl border border-slate-100 mb-4">
+          <span id="quiz-situation-tag" class="inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
+            👋 Meeting People
+          </span>
+          <div id="quiz-question-romaji" class="text-2xl font-extrabold text-indigo-700 leading-snug mb-0.5">
+            ohayou
+          </div>
+          <div id="quiz-question-jp" class="text-sm font-medium jp-font text-slate-500 mb-3">
+            おはよう
+          </div>
+
+          <!-- Scene Illustration Container (Below Japanese Phrase) -->
+          <div id="quiz-illustration" class="w-40 h-28 mx-auto mb-3 rounded-2xl overflow-hidden shadow-xs border border-slate-200/80 bg-white flex items-center justify-center">
+            <!-- Populated by JS SVG -->
+          </div>
+
+          <button onclick="speakQuizWord()" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-white px-3.5 py-1.5 rounded-full border border-blue-100 shadow-xs active:scale-95">
+            <span>🔊</span> Listen
+          </button>
+        </div>
+
+        <!-- 4 Options -->
+        <div id="quiz-options" class="space-y-2.5"></div>
+
+        <!-- Feedback Banner -->
+        <div id="quiz-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm">
+          <p id="quiz-feedback-title" class="font-bold"></p>
+          <p id="quiz-feedback-detail" class="text-xs mt-1"></p>
+          <button onclick="nextQuizQuestion()" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm active:scale-95 transition">
+            Next Question ▶
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz / Achievement Test Result View -->
+      <div id="quiz-result-card" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+        <div class="text-center py-2">
+          <div id="quiz-result-emoji" class="text-4xl mb-2">🎉</div>
+          <span id="quiz-result-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">
+            N5 Starter Check
+          </span>
+          <h2 id="quiz-result-headline" class="text-xl font-bold text-slate-900">Magaling! Great job!</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Score: <span id="quiz-final-score" class="font-bold text-indigo-600 text-lg">5 / 5</span>
+            (<span id="quiz-final-percent" class="font-semibold text-slate-700">100%</span>)
+          </p>
+        </div>
+
+        <!-- Manual Send / Retry Box -->
+        <div id="send-result-box" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">📤 Share Result to Progress Log</span>
+            <span id="send-status-label" class="text-[11px] font-semibold text-amber-600">Ready to send</span>
+          </div>
+          <p id="send-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+          <button id="btn-send-result" onclick="submitQuizResult()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+            <span>📤</span> Send Result
+          </button>
+        </div>
+
+        <!-- Answer Review -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Review Answers</h3>
+          <div id="quiz-review-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <button onclick="startNewQuiz()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
+          🔄 Play Again
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: PROGRESS (Cloud History & Supporter View)
+         ===================================================================== -->
+    <section id="tab-progress" class="tab-content hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100">
+          <div id="stat-total" class="text-2xl font-bold text-indigo-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Total Logs</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100">
+          <div id="stat-quiz" class="text-2xl font-bold text-amber-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Quick Quizzes</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100">
+          <div id="stat-test" class="text-2xl font-bold text-emerald-600">0</div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Tests Done</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Study History</h2>
+            <p class="text-xs text-slate-500">Ang galing! Every step counts.</p>
+          </div>
+          <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg active:scale-95 transition">
+            ↻ Refresh
+          </button>
+        </div>
+
+        <div id="progress-list" class="space-y-2.5">
+          <p class="text-xs text-slate-400 text-center py-6">Loading logs...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3 (APPENDIX): Gojuon Chart & Sound Guide
+         ===================================================================== -->
+    <section id="tab-appendix" class="tab-content hidden space-y-4">
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-amber-900">
+        <span class="font-bold">📎 Appendix (Bonus Reference):</span> Tap any Hiragana tile to hear the sound and check pronunciation tips.
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 sticky top-[62px] z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="chart-selected-char" class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-3xl font-bold jp-font border border-indigo-100">
+              あ
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="chart-selected-romaji" class="text-xl font-bold text-slate-800">a</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Reference</span>
+              </div>
+              <p id="chart-selected-tip" class="text-xs text-slate-600 mt-0.5">Like 'a' in "father" or Tagalog "araw".</p>
+            </div>
+          </div>
+          <button onclick="speakSelectedChartChar()" class="w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-sm transition text-lg" aria-label="Play audio">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+        <div class="grid grid-cols-5 gap-2 text-center text-[11px] font-bold text-slate-400 mb-2">
+          <div>A</div><div>I</div><div>U</div><div>E</div><div>O</div>
+        </div>
+        <div id="gojuon-grid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Bar (3 Tabs: N5 Quiz main, Progress, Appendix) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 pb-safe">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold">
+        <span class="text-xl">🎯</span>
+        <span class="text-[11px]">N5 Quiz</span>
+      </button>
+      <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-xl">📊</span>
+        <span class="text-[11px]">Progress</span>
+      </button>
+      <button onclick="switchTab('appendix')" id="nav-appendix" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-xl">📎</span>
+        <span class="text-[11px]">Appendix</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. SCENE ILLUSTRATIONS (Inline Vector SVG Art - Always Loads Offline/Online)
+    // =========================================================================
+    const SCENE_ILLUSTRATIONS = {
+      morning: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FEF3C7"/>
+          <path d="M0 84 Q40 70 80 82 T160 78 L160 112 L0 112 Z" fill="#FDE68A"/>
+          <circle cx="80" cy="64" r="24" fill="#F59E0B"/>
+          <g stroke="#F59E0B" stroke-width="3" stroke-linecap="round">
+            <line x1="80" y1="26" x2="80" y2="33"/>
+            <line x1="46" y1="42" x2="52" y2="47"/>
+            <line x1="114" y1="42" x2="108" y2="47"/>
+            <line x1="36" y1="64" x2="44" y2="64"/>
+            <line x1="124" y1="64" x2="116" y2="64"/>
+          </g>
+          <path d="M0 88 Q50 78 100 88 T160 84 L160 112 L0 112 Z" fill="#34D399"/>
+          <circle cx="73" cy="61" r="2.2" fill="#78350F"/>
+          <circle cx="87" cy="61" r="2.2" fill="#78350F"/>
+          <path d="M74 68 Q80 74 86 68" fill="none" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+      afternoon: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#E0F2FE"/>
+          <circle cx="122" cy="28" r="15" fill="#FBBF24"/>
+          <g fill="#FFFFFF">
+            <circle cx="42" cy="34" r="11"/><circle cx="55" cy="31" r="14"/><circle cx="68" cy="35" r="10"/>
+          </g>
+          <circle cx="62" cy="70" r="15" fill="#FDBA74"/>
+          <path d="M47 68 Q62 50 77 68" fill="#1E293B"/>
+          <circle cx="57" cy="69" r="1.8" fill="#1E293B"/><circle cx="67" cy="69" r="1.8" fill="#1E293B"/>
+          <path d="M58 75 Q62 79 66 75" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M42 112 C42 92 82 92 82 112 Z" fill="#3B82F6"/>
+          <path d="M84 68 Q94 56 98 68" fill="none" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
+          <path d="M103 55 Q109 58 106 65" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      evening: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#312E81"/>
+          <path d="M52 24 A18 18 0 1 0 72 48 A14 14 0 1 1 52 24 Z" fill="#FDE047"/>
+          <circle cx="105" cy="26" r="2" fill="#FEF08A"/>
+          <circle cx="128" cy="42" r="2.5" fill="#FEF08A"/>
+          <circle cx="32" cy="46" r="1.8" fill="#FEF08A"/>
+          <path d="M0 88 L28 66 L54 88 L88 60 L124 88 L160 72 L160 112 L0 112 Z" fill="#1E1B4B"/>
+          <rect x="68" y="76" width="24" height="24" rx="3" fill="#4338CA"/>
+          <rect x="76" y="83" width="8" height="8" rx="1" fill="#FDE047"/>
+        </svg>`,
+      night: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#1E293B"/>
+          <rect x="28" y="64" width="104" height="32" rx="8" fill="#6366F1"/>
+          <rect x="34" y="54" width="32" height="16" rx="6" fill="#FFFFFF"/>
+          <circle cx="52" cy="60" r="11" fill="#FDBA74"/>
+          <path d="M46 61 Q49 64 52 61 M54 61 Q57 64 60 61" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+          <text x="92" y="38" fill="#93C5FD" font-size="14" font-weight="bold">z</text>
+          <text x="104" y="28" fill="#BFDBFE" font-size="17" font-weight="bold">Z</text>
+          <text x="118" y="20" fill="#DBEAFE" font-size="12" font-weight="bold">z</text>
+        </svg>`,
+      genki_ask: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#ECFDF5"/>
+          <circle cx="56" cy="64" r="16" fill="#FDBA74"/>
+          <circle cx="51" cy="62" r="2" fill="#1E293B"/><circle cx="61" cy="62" r="2" fill="#1E293B"/>
+          <path d="M51 69 Q56 74 61 69" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          <path d="M34 112 C34 88 78 88 78 112 Z" fill="#10B981"/>
+          <rect x="86" y="24" width="52" height="34" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"/>
+          <polygon points="88,50 80,58 96,55" fill="#FFFFFF" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>
+          <text x="112" y="47" text-anchor="middle" fill="#059669" font-size="20" font-weight="bold">?</text>
+        </svg>`,
+      genki_fine: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FEF9C3"/>
+          <circle cx="80" cy="60" r="18" fill="#FDBA74"/>
+          <circle cx="74" cy="57" r="2.2" fill="#1E293B"/><circle cx="86" cy="57" r="2.2" fill="#1E293B"/>
+          <path d="M72 64 Q80 73 88 64" fill="none" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M54 112 C54 86 106 86 106 112 Z" fill="#F59E0B"/>
+          <path d="M44 50 L36 38 M116 50 L124 38 M80 28 L80 18" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+      chat_phone: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#EEF2FF"/>
+          <rect x="56" y="14" width="48" height="84" rx="10" fill="#1E293B"/>
+          <rect x="60" y="22" width="40" height="68" rx="6" fill="#FFFFFF"/>
+          <rect x="64" y="30" width="26" height="14" rx="6" fill="#6366F1"/>
+          <rect x="70" y="50" width="26" height="14" rx="6" fill="#10B981"/>
+          <circle cx="80" cy="94" r="2.5" fill="#94A3B8"/>
+        </svg>`,
+      reunion: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FFF1F2"/>
+          <circle cx="54" cy="64" r="15" fill="#FDBA74"/>
+          <path d="M36 112 C36 88 72 88 72 112 Z" fill="#FB7185"/>
+          <circle cx="106" cy="64" r="15" fill="#FDBA74"/>
+          <path d="M88 112 C88 88 124 88 124 112 Z" fill="#38BDF8"/>
+          <path d="M80 34 C76 28 68 30 68 37 C68 44 80 51 80 51 C80 51 92 44 92 37 C92 30 84 28 80 34 Z" fill="#F43F5E"/>
+        </svg>`,
+      first_meet: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#F0FDF4"/>
+          <circle cx="52" cy="56" r="14" fill="#FDBA74"/>
+          <path d="M34 112 C34 86 70 86 70 112 Z" fill="#22C55E"/>
+          <circle cx="108" cy="56" r="14" fill="#FDBA74"/>
+          <path d="M90 112 C90 86 126 86 126 112 Z" fill="#6366F1"/>
+          <path d="M68 84 L92 84" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="80" cy="84" r="5" fill="#FBBF24"/>
+        </svg>`,
+      see_you: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#EFF6FF"/>
+          <circle cx="76" cy="62" r="16" fill="#FDBA74"/>
+          <path d="M54 112 C54 86 98 86 98 112 Z" fill="#3B82F6"/>
+          <path d="M104 68 L116 48" stroke="#FDBA74" stroke-width="8" stroke-linecap="round"/>
+          <path d="M104 38 Q112 32 120 38 M124 44 Q130 52 124 60" fill="none" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`,
+      price: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FEF3C7"/>
+          <polygon points="44,32 96,32 122,56 96,80 44,80" fill="#F59E0B"/>
+          <circle cx="58" cy="56" r="5" fill="#FEF3C7"/>
+          <text x="86" y="63" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="bold">¥?</text>
+        </svg>`,
+      point_item: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#F5F3FF"/>
+          <rect x="34" y="26" width="44" height="54" rx="8" fill="#8B5CF6"/>
+          <path d="M46 26 V20 A10 10 0 0 1 66 20 V26" fill="none" stroke="#6D28D9" stroke-width="3"/>
+          <path d="M124 58 L94 58" stroke="#FDBA74" stroke-width="9" stroke-linecap="round"/>
+          <polygon points="84,58 96,50 96,66" fill="#F59E0B"/>
+        </svg>`,
+      water: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#ECFEFF"/>
+          <polygon points="58,24 102,24 96,90 64,90" fill="#FFFFFF" stroke="#06B6D4" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="61,46 99,46 95,88 65,88" fill="#38BDF8"/>
+          <circle cx="74" cy="64" r="3" fill="#FFFFFF" opacity="0.8"/>
+          <circle cx="85" cy="74" r="2.5" fill="#FFFFFF" opacity="0.8"/>
+        </svg>`,
+      card_pay: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#F0F9FF"/>
+          <rect x="36" y="28" width="88" height="56" rx="8" fill="#0284C7"/>
+          <rect x="36" y="40" width="88" height="10" fill="#0F172A"/>
+          <rect x="46" y="58" width="18" height="13" rx="3" fill="#FACC15"/>
+          <rect x="72" y="62" width="38" height="5" rx="2" fill="#BAE6FD"/>
+        </svg>`,
+      bag: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#ECFDF5"/>
+          <path d="M52 40 H108 L114 92 H46 Z" fill="#10B981" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M64 40 V28 A16 16 0 0 1 96 28 V40" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="80" cy="66" r="10" fill="#A7F3D0"/>
+        </svg>`,
+      thanks: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FFF7ED"/>
+          <rect x="52" y="44" width="56" height="44" rx="6" fill="#FB923C"/>
+          <rect x="48" y="36" width="64" height="12" rx="4" fill="#F97316"/>
+          <rect x="76" y="36" width="8" height="52" fill="#FEF08A"/>
+          <path d="M80 36 C68 22 56 32 72 36 M80 36 C92 22 104 32 88 36" fill="none" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+      delicious: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FEF2F2"/>
+          <path d="M44 62 H116 C116 84 98 94 80 94 C62 94 44 84 44 62 Z" fill="#EF4444"/>
+          <path d="M62 48 Q58 38 64 30 M80 46 Q76 36 82 28 M98 48 Q94 38 100 30" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="80" cy="62" rx="34" ry="6" fill="#FDE68A"/>
+        </svg>`,
+      cute: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FDF2F8"/>
+          <polygon points="52,44 60,24 72,40" fill="#F472B6"/>
+          <polygon points="108,44 100,24 88,40" fill="#F472B6"/>
+          <circle cx="80" cy="62" r="26" fill="#FBCFE8"/>
+          <circle cx="71" cy="59" r="2.8" fill="#831843"/><circle cx="89" cy="59" r="2.8" fill="#831843"/>
+          <polygon points="80,64 77,68 83,68" fill="#DB2777"/>
+          <path d="M74 71 Q80 76 86 71" fill="none" stroke="#831843" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+      thumbs_up: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#EFF6FF"/>
+          <circle cx="80" cy="56" r="34" fill="#DBEAFE"/>
+          <path d="M74 52 V34 C74 29 82 29 82 35 V48 H96 C101 48 103 53 101 58 L97 74 C96 78 92 80 88 80 H70 V52 Z" fill="#2563EB"/>
+          <rect x="58" y="52" width="10" height="28" rx="3" fill="#1D4ED8"/>
+        </svg>`
+    };
+
+    // =========================================================================
+    // 2. DATA: Positive Greetings & Shopping Phrases in Short Romaji (20 Items)
+    // =========================================================================
+    const SHORT_PHRASE_BANK = [
+      // Meeting & Friendly Greetings
+      { tag: "👋 Meeting People", art: "morning", romaji: "ohayou", jp: "おはよう", en: "Good morning", tl: "Magandang umaga" },
+      { tag: "👋 Meeting People", art: "afternoon", romaji: "konnichiwa", jp: "こんにちは", en: "Hello / Good afternoon", tl: "Magandang tanghali / Kumusta" },
+      { tag: "👋 Meeting People", art: "evening", romaji: "konbanwa", jp: "こんばんは", en: "Good evening", tl: "Magandang gabi" },
+      { tag: "👋 Meeting People", art: "genki_ask", romaji: "genki desu ka?", jp: "げんきですか？", en: "How are you?", tl: "Kumusta ka?" },
+      { tag: "👋 Meeting People", art: "genki_fine", romaji: "genki desu!", jp: "げんきです！", en: "I'm doing great!", tl: "Mabuti naman ako!" },
+      { tag: "💬 Casual Chat", art: "chat_phone", romaji: "ima nani shiteru no?", jp: "いま なにしてるの？", en: "What are you doing now?", tl: "Anong ginagawa mo ngayon?" },
+      { tag: "👋 Meeting People", art: "reunion", romaji: "hisashiburi!", jp: "ひさしぶり！", en: "Long time no see!", tl: "Matagal tayong hindi nagkita!" },
+      { tag: "👋 Meeting People", art: "first_meet", romaji: "hajimemashite", jp: "はじめまして", en: "Nice to meet you", tl: "Ikinagagalak kitang makilala" },
+      { tag: "👋 Meeting People", art: "see_you", romaji: "mata ne!", jp: "またね！", en: "See you again!", tl: "Kitakits ulit!" },
+      { tag: "🌙 Good Night", art: "night", romaji: "oyasumi!", jp: "おやすみ！", en: "Good night!", tl: "Magandang gabi!" },
+
+      // Shopping & Ordering
+      { tag: "🛍️ Shopping", art: "price", romaji: "ikura desu ka?", jp: "いくらですか？", en: "How much is this?", tl: "Magkano ito?" },
+      { tag: "🛍️ Shopping", art: "point_item", romaji: "kore onegaishimasu", jp: "これ おねがいします", en: "This one, please", tl: "Ito po, pakisuyo" },
+      { tag: "🛍️ Shopping", art: "point_item", romaji: "kore kudasai", jp: "これ ください", en: "I'll take this, please", tl: "Kukunin ko po ito" },
+      { tag: "🛍️ Shopping", art: "water", romaji: "mizu kudasai", jp: "みず ください", en: "Water, please", tl: "Tubig po, pakisuyo" },
+      { tag: "🛍️ Shopping", art: "card_pay", romaji: "kaado de ii desu ka?", jp: "カードで いいですか？", en: "Can I pay by card?", tl: "Pwede bang card ang bayad?" },
+      { tag: "🛍️ Shopping", art: "bag", romaji: "fukuro onegaishimasu", jp: "ふくろ おねがいします", en: "A shopping bag, please", tl: "Supot / bag po, pakisuyo" },
+      { tag: "✨ Gratitude & Praise", art: "thanks", romaji: "arigatou!", jp: "ありがとう！", en: "Thank you!", tl: "Salamat!" },
+      { tag: "✨ Gratitude & Praise", art: "delicious", romaji: "oishii!", jp: "おいしい！", en: "Delicious / Yummy!", tl: "Masarap!" },
+      { tag: "✨ Gratitude & Praise", art: "cute", romaji: "kawaii!", jp: "かわいい！", en: "Cute / Pretty!", tl: "Ang cute / ganda!" },
+      { tag: "✨ Gratitude & Praise", art: "thumbs_up", romaji: "ii ne!", jp: "いいね！", en: "Nice! / Sounds good!", tl: "Ang galing! / Ayos 'yan!" }
+    ];
+
+    // =========================================================================
+    // 3. DATA (APPENDIX): 46 Basic Hiragana (Gojuon) & Pronunciation Tips
+    // =========================================================================
+    const HIRAGANA_LIST = [
+      { char: "あ", romaji: "a", tip: "Like 'a' in 'father' or Tagalog 'araw'." },
+      { char: "い", romaji: "i", tip: "Like 'ee' in 'see' or Tagalog 'ikaw'." },
+      { char: "う", romaji: "u", tip: "Like 'oo' in 'food', lips relaxed." },
+      { char: "え", romaji: "e", tip: "Like 'e' in 'bed' or Tagalog 'eroplano'." },
+      { char: "お", romaji: "o", tip: "Like 'o' in 'more' or Tagalog 'opo'." },
+      { char: "か", romaji: "ka", tip: "Like 'ka' in Tagalog 'kain'." },
+      { char: "き", romaji: "ki", tip: "Like 'key' in English." },
+      { char: "く", romaji: "ku", tip: "Like 'coo' in 'cool'." },
+      { char: "け", romaji: "ke", tip: "Like 'ke' in 'kettle'." },
+      { char: "こ", romaji: "ko", tip: "Like 'co' in 'coin'." },
+      { char: "さ", romaji: "sa", tip: "Like 'sa' in Tagalog 'salamat'." },
+      { char: "し", romaji: "shi", tip: "Pronounced 'shi' (like 'she'), NOT 'si'." },
+      { char: "す", romaji: "su", tip: "Like 'soo' in 'soon' (short sound)." },
+      { char: "せ", romaji: "se", tip: "Like 'se' in 'set'." },
+      { char: "そ", romaji: "so", tip: "Like 'so' in 'soda'." },
+      { char: "た", romaji: "ta", tip: "Like 'ta' in Tagalog 'tayo'." },
+      { char: "ち", romaji: "chi", tip: "Pronounced 'chi' (like 'cheese'), NOT 'ti'." },
+      { char: "つ", romaji: "tsu", tip: "Like 'ts' in 'cats' + u. Practice this sound!" },
+      { char: "て", romaji: "te", tip: "Like 'te' in 'ten'." },
+      { char: "と", romaji: "to", tip: "Like 'to' in 'toy'." },
+      { char: "な", romaji: "na", tip: "Like 'na' in Tagalog 'nanay'." },
+      { char: "に", romaji: "ni", tip: "Like 'nee' in 'need'." },
+      { char: "ぬ", romaji: "nu", tip: "Like 'noo' in 'noodle'." },
+      { char: "ね", romaji: "ne", tip: "Like 'ne' in 'net'." },
+      { char: "の", romaji: "no", tip: "Like 'no' in 'note'." },
+      { char: "は", romaji: "ha", tip: "Like 'ha' in 'happy' (pronounced 'wa' as particle)." },
+      { char: "ひ", romaji: "hi", tip: "Like 'he' in 'heat'." },
+      { char: "ふ", romaji: "fu", tip: "Soft 'fu'—blow air gently between lips (between f & h)." },
+      { char: "へ", romaji: "he", tip: "Like 'he' in 'help' (pronounced 'e' as particle)." },
+      { char: "ほ", romaji: "ho", tip: "Like 'ho' in 'hope'." },
+      { char: "ま", romaji: "ma", tip: "Like 'ma' in Tagalog 'mahal'." },
+      { char: "み", romaji: "mi", tip: "Like 'me' in 'meet'." },
+      { char: "む", romaji: "mu", tip: "Like 'moo' in 'moon'." },
+      { char: "め", romaji: "me", tip: "Like 'me' in 'men'." },
+      { char: "も", romaji: "mo", tip: "Like 'mo' in 'more'." },
+      { char: "や", romaji: "ya", tip: "Like 'ya' in 'yard'." },
+      null,
+      { char: "ゆ", romaji: "yu", tip: "Like 'you' in English." },
+      null,
+      { char: "よ", romaji: "yo", tip: "Like 'yo' in 'yoga'." },
+      { char: "ら", romaji: "ra", tip: "Light tap of tongue (between R and L, like Tagalog 'r')." },
+      { char: "り", romaji: "ri", tip: "Light tap 'ri' (between 'ri' and 'li')." },
+      { char: "る", romaji: "ru", tip: "Light tap 'ru' (between 'ru' and 'lu')." },
+      { char: "れ", romaji: "re", tip: "Light tap 're' (between 're' and 'le')." },
+      { char: "ろ", romaji: "ro", tip: "Light tap 'ro' (between 'ro' and 'lo')." },
+      { char: "わ", romaji: "wa", tip: "Like 'wa' in 'water' or Tagalog 'wala'." },
+      null,
+      null,
+      null,
+      { char: "を", romaji: "wo (o)", tip: "Pronounced 'o'. Used only as a grammar particle." },
+      { char: "ん", romaji: "n", tip: "Nasal 'n' sound at the end of a syllable." },
+      null, null, null, null
+    ];
+
+    // =========================================================================
+    // 4. SUPABASE & LOCAL STORAGE SYNC LAYER (No Auth Required)
+    // =========================================================================
+    let supabaseClient = null;
+    const isSupabaseConfigured =
+      SUPABASE_URL &&
+      SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
+      SUPABASE_ANON_KEY &&
+      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+
+    if (isSupabaseConfigured && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("sync-badge");
+      if (supabaseClient) {
+        badge.textContent = "☁️ Cloud Sync ON";
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-400/25 text-white font-semibold";
+      } else {
+        badge.textContent = "📱 Local Demo Mode";
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-amber-400/25 text-white font-medium";
+      }
+    }
+
+    async function saveStudyLog(activityType, detail, score = null) {
+      const entry = {
+        activity_type: activityType,
+        detail: detail,
+        score: score,
+        created_at: new Date().toISOString()
+      };
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient
+          .from("study_logs")
+          .insert([{ activity_type: activityType, detail: detail, score: score }]);
+        if (error) {
+          throw new Error(error.message || "Failed to send to cloud database.");
+        }
+        return "cloud";
+      }
+
+      const existing = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+      existing.unshift(entry);
+      localStorage.setItem("n5_study_logs", JSON.stringify(existing.slice(0, 100)));
+      return "local";
+    }
+
+    async function fetchStudyLogs() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from("study_logs")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50);
+          if (error) throw error;
+          return data || [];
+        } catch (err) {
+          console.error("Supabase fetch failed, reading localStorage:", err);
+        }
+      }
+      return JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+    }
+
+    // =========================================================================
+    // 5. SPEECH SYNTHESIS & TOAST
+    // =========================================================================
+    function speakJapanese(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Speech not supported on this browser", "⚠️");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ja-JP";
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function showToast(message, icon = "✨") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = message;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION TABS (N5 Quiz main, Progress, Appendix)
+    // =========================================================================
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-blue-600", "font-bold");
+        btn.classList.add("text-slate-500", "font-medium");
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove("text-slate-500", "font-medium");
+      activeNav.classList.add("text-blue-600", "font-bold");
+
+      if (tabName === "progress") {
+        loadProgressLogs();
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 1 (MAIN): GREETINGS & SHOPPING ROMAJI QUIZ WITH ILLUSTRATIONS
+    // =========================================================================
+    let quizMode = "quick"; // 'quick' (5Q) or 'test' (20Q Achievement Test)
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizHistory = [];
+    let quizAnswered = false;
+    let resultSent = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function switchQuizMode(mode) {
+      quizMode = mode;
+      const btnQuick = document.getElementById("mode-btn-quick");
+      const btnTest = document.getElementById("mode-btn-test");
+
+      if (mode === "quick") {
+        btnQuick.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
+        btnTest.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition";
+      } else {
+        btnTest.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs transition";
+        btnQuick.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition";
+      }
+      startNewQuiz();
+    }
+
+    function buildShortPhraseQuestions(count) {
+      const orderedPool =
+        count <= 5
+          ? [...SHORT_PHRASE_BANK.slice(0, 6), ...shuffleArray(SHORT_PHRASE_BANK.slice(6))]
+          : shuffleArray(SHORT_PHRASE_BANK);
+
+      const picked = shuffleArray(orderedPool.slice(0, Math.max(count, 8))).slice(0, count);
+
+      return picked.map(target => {
+        const distractors = shuffleArray(
+          SHORT_PHRASE_BANK.filter(item => item.romaji !== target.romaji)
+        ).slice(0, 3);
+
+        const options = shuffleArray([target, ...distractors]).map(item => ({
+          label: item.en,
+          sublabel: item.tl,
+          isTarget: item.romaji === target.romaji
+        }));
+
+        return {
+          situationTag: target.tag,
+          artKey: target.art,
+          romajiText: target.romaji,
+          jpText: target.jp,
+          speakText: target.jp,
+          answerSummary: `"${target.romaji}" = ${target.en} / ${target.tl}`,
+          options
+        };
+      });
+    }
+
+    function startNewQuiz() {
+      const questionCount = quizMode === "quick" ? 5 : 20;
+      quizQuestions = buildShortPhraseQuestions(questionCount);
+      quizIndex = 0;
+      quizScore = 0;
+      quizHistory = [];
+      resultSent = false;
+
+      document.getElementById("quiz-result-card").classList.add("hidden");
+      document.getElementById("quiz-active-card").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const total = quizQuestions.length;
+      const q = quizQuestions[quizIndex];
+
+      document.getElementById("quiz-progress-text").textContent =
+        quizMode === "test"
+          ? `Achievement Test ${quizIndex + 1} / ${total}`
+          : `Question ${quizIndex + 1} / ${total}`;
+      document.getElementById("quiz-score-live").textContent = `Score: ${quizScore}`;
+      document.getElementById("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
+
+      document.getElementById("quiz-situation-tag").textContent = q.situationTag;
+      document.getElementById("quiz-question-romaji").textContent = q.romajiText;
+      document.getElementById("quiz-question-jp").textContent = q.jpText;
+      document.getElementById("quiz-illustration").innerHTML =
+        SCENE_ILLUSTRATIONS[q.artKey] || SCENE_ILLUSTRATIONS.morning;
+      document.getElementById("quiz-feedback").classList.add("hidden");
+
+      const optionsDiv = document.getElementById("quiz-options");
+      optionsDiv.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.id = `quiz-opt-${idx}`;
+        btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] transition flex items-center justify-between";
+        btn.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-800 text-sm">${opt.label}</div>
+            <div class="text-xs text-slate-500">${opt.sublabel}</div>
+          </div>
+          <span class="text-xs font-bold text-slate-300">選択</span>
+        `;
+        btn.onclick = () => selectQuizOption(idx);
+        optionsDiv.appendChild(btn);
+      });
+
+      if (!document.getElementById("tab-quiz").classList.contains("hidden")) {
+        speakJapanese(q.speakText);
+      }
+    }
+
+    function speakQuizWord() {
+      const q = quizQuestions[quizIndex];
+      if (q) speakJapanese(q.speakText);
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[quizIndex];
+      const chosen = q.options[selectedIdx];
+      const isCorrect = chosen.isTarget;
+
+      if (isCorrect) quizScore++;
+      document.getElementById("quiz-score-live").textContent = `Score: ${quizScore}`;
+
+      quizHistory.push({
+        romajiText: q.romajiText,
+        answerSummary: q.answerSummary,
+        isCorrect
+      });
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        if (opt.isTarget) {
+          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 flex items-center justify-between";
+        } else {
+          btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 opacity-60 flex items-center justify-between";
+        }
+      });
+
+      const fb = document.getElementById("quiz-feedback");
+      const fbTitle = document.getElementById("quiz-feedback-title");
+      const fbDetail = document.getElementById("quiz-feedback-detail");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-emerald-50 text-emerald-900 border border-emerald-200";
+        fbTitle.textContent = "✨ Tama! Magaling!";
+      } else {
+        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-amber-50 text-amber-900 border border-amber-200";
+        fbTitle.textContent = "💡 Kaya mo 'yan! Keep going!";
+      }
+      fbDetail.textContent = q.answerSummary;
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      if (quizIndex < quizQuestions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResult();
+      }
+    }
+
+    function showQuizResult() {
+      const total = quizQuestions.length;
+      const percent = Math.round((quizScore / total) * 100);
+      const passed = percent >= 70;
+
+      document.getElementById("quiz-active-card").classList.add("hidden");
+      document.getElementById("quiz-result-card").classList.remove("hidden");
+
+      document.getElementById("quiz-final-score").textContent = `${quizScore} / ${total}`;
+      document.getElementById("quiz-final-percent").textContent = `${percent}%`;
+
+      const badge = document.getElementById("quiz-result-badge");
+      const emoji = document.getElementById("quiz-result-emoji");
+      const headline = document.getElementById("quiz-result-headline");
+
+      if (quizMode === "test") {
+        badge.textContent = passed ? "🏅 Achievement Unlocked: N5 Starter Pass!" : "📈 N5 Starter Achievement Test";
+        if (percent === 100) {
+          emoji.textContent = "👑";
+          headline.textContent = "Napakagaling! 100% Mastery!";
+        } else if (passed) {
+          emoji.textContent = "🏅";
+          headline.textContent = "Magaling! You passed (70%+ target)!";
+        } else {
+          emoji.textContent = "💪";
+          headline.textContent = "Kaya mo 'yan! Review and try again!";
+        }
+      } else {
+        badge.textContent = "⚡ Quick Quiz Complete";
+        if (quizScore === total) {
+          emoji.textContent = "🏆";
+          headline.textContent = "Magaling! Perfect 5/5!";
+        } else if (quizScore >= 3) {
+          emoji.textContent = "🎉";
+          headline.textContent = "Ang galing! Great effort!";
+        } else {
+          emoji.textContent = "💪";
+          headline.textContent = "Kaya mo 'yan! Practice makes perfect!";
+        }
+      }
+
+      resetSendButtonUI("Ready to send", "text-amber-600", "📤 Send Result", false);
+      document.getElementById("send-error-msg").classList.add("hidden");
+
+      const reviewList = document.getElementById("quiz-review-list");
+      reviewList.innerHTML = "";
+      quizHistory.forEach(item => {
+        const row = document.createElement("div");
+        row.className = `p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+          item.isCorrect ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"
+        }`;
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-bold text-indigo-800 text-sm">${item.romajiText}</div>
+            <div class="text-xs text-slate-600 truncate">${item.answerSummary}</div>
+          </div>
+          <span class="text-base shrink-0">${item.isCorrect ? "✅" : "❌"}</span>
+        `;
+        reviewList.appendChild(row);
+      });
+    }
+
+    function resetSendButtonUI(statusText, statusColorClass, btnLabel, disabled) {
+      const statusEl = document.getElementById("send-status-label");
+      statusEl.textContent = statusText;
+      statusEl.className = `text-[11px] font-semibold ${statusColorClass}`;
+
+      const btn = document.getElementById("btn-send-result");
+      btn.disabled = disabled;
+      btn.innerHTML = btnLabel;
+      if (disabled) {
+        btn.className = "w-full py-3 rounded-xl bg-slate-300 text-slate-600 font-bold text-sm flex items-center justify-center gap-1.5 cursor-not-allowed";
+      } else {
+        btn.className = "w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5";
+      }
+    }
+
+    async function submitQuizResult() {
+      if (resultSent) return;
+
+      const total = quizQuestions.length;
+      const percent = Math.round((quizScore / total) * 100);
+      const errBox = document.getElementById("send-error-msg");
+      errBox.classList.add("hidden");
+
+      resetSendButtonUI("Sending...", "text-blue-600", "⏳ Sending...", true);
+
+      const activityType = quizMode === "test" ? "achievement_test" : "quiz";
+      const detail =
+        quizMode === "test"
+          ? `Greetings & Shopping Test (${quizScore}/${total}, ${percent}%)`
+          : `Greetings & Shopping Quiz (${quizScore}/${total})`;
+
+      try {
+        const mode = await saveStudyLog(activityType, detail, quizScore);
+        resultSent = true;
+        const label = mode === "cloud" ? "✅ Sent to Cloud!" : "✅ Saved (Local Demo)";
+        resetSendButtonUI(label, "text-emerald-600", "✅ Result Sent!", true);
+        showToast("Result sent! Magaling!", "🎉");
+      } catch (err) {
+        errBox.textContent = `Could not send result: ${err.message || "Network error"}. Tap Retry below.`;
+        errBox.classList.remove("hidden");
+        resetSendButtonUI("Failed to send", "text-rose-600", "🔁 Retry Sending Result", false);
+        showToast("Send failed. Tap Retry!", "⚠️");
+      }
+    }
+
+    // =========================================================================
+    // 8. TAB 2: PROGRESS LOGS (Cloud Sync Viewer)
+    // =========================================================================
+    function formatTimestamp(isoString) {
+      const d = new Date(isoString);
+      return d.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    async function loadProgressLogs() {
+      const listEl = document.getElementById("progress-list");
+      listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Syncing logs...</p>`;
+
+      const logs = await fetchStudyLogs();
+
+      const quizCount = logs.filter(l => l.activity_type === "quiz").length;
+      const testCount = logs.filter(l => l.activity_type === "achievement_test").length;
+
+      document.getElementById("stat-total").textContent = logs.length;
+      document.getElementById("stat-quiz").textContent = quizCount;
+      document.getElementById("stat-test").textContent = testCount;
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <p class="text-2xl mb-1">🌱</p>
+            <p class="text-xs font-medium">No records yet. Try Quick Quiz or Achievement Test!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      logs.forEach(log => {
+        const isTest = log.activity_type === "achievement_test";
+        const icon = isTest ? "🏅" : "🎯";
+        const badge = isTest
+          ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Test: ${log.score}/20</span>`
+          : `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Quiz: ${log.score}/5</span>`;
+
+        const row = document.createElement("div");
+        row.className = "p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2";
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span>${icon}</span>
+              <span class="text-sm font-bold text-slate-800 truncate">${log.detail}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${formatTimestamp(log.created_at)}</div>
+          </div>
+          <div class="shrink-0">${badge}</div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 9. TAB 3 (APPENDIX): GOJUON CHART & PRONUNCIATION
+    // =========================================================================
+    let selectedChartItem = HIRAGANA_LIST[0];
+
+    function initGojuonChart() {
+      const grid = document.getElementById("gojuon-grid");
+      grid.innerHTML = "";
+      HIRAGANA_LIST.forEach(item => {
+        if (!item) {
+          const empty = document.createElement("div");
+          empty.className = "h-14";
+          grid.appendChild(empty);
+          return;
+        }
+        const cell = document.createElement("button");
+        cell.className = "h-14 rounded-xl bg-slate-50 hover:bg-indigo-50 active:scale-95 border border-slate-200/80 flex flex-col items-center justify-center transition";
+        cell.innerHTML = `
+          <span class="text-xl font-bold jp-font text-slate-800 leading-none">${item.char}</span>
+          <span class="text-[11px] font-medium text-indigo-600 mt-1">${item.romaji}</span>
+        `;
+        cell.onclick = () => {
+          selectedChartItem = item;
+          document.getElementById("chart-selected-char").textContent = item.char;
+          document.getElementById("chart-selected-romaji").textContent = item.romaji;
+          document.getElementById("chart-selected-tip").textContent = item.tip;
+          speakJapanese(item.char);
+        };
+        grid.appendChild(cell);
+      });
+    }
+
+    function speakSelectedChartChar() {
+      if (selectedChartItem) speakJapanese(selectedChartItem.char);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      updateSyncBadge();
+      initGojuonChart();
+      startNewQuiz();
+    });
+  </script>
+</body>
+</html>
