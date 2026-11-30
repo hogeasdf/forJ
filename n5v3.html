@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0" />
+  <title>Nihongo N5 Starter v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+    .jp-font { font-family: "Noto Sans JP", sans-serif; }
+  </style>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister())).catch(() => {});
+    if ("caches" in window) caches.keys().then(n => n.forEach(x => caches.delete(x))).catch(() => {});
+    const loadScript = src => new Promise(res => {
+      const s = document.createElement("script");
+      s.src = `${src}?_cb=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      s.async = false;
+      s.onload = () => res(true);
+      s.onerror = () => res(false);
+      document.head.appendChild(s);
+    });
+    const CDN_READY = Promise.all([
+      loadScript("https://cdn.tailwindcss.com"),
+      loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2")
+    ]);
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
+  <script>
+    const SUPABASE_URL = "https://lrwzfmlmhhwcrkaxpzgj.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxyd3pmbWxtaGh3Y3JrYXhwemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODU3NTQsImV4cCI6MjExMTI2MTc1NH0.Ms3MUsiAwEdVS0zlFIeYcelyLT40fNosiSKr6SfjLl8";
+  </script>
+
+  <header class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 shadow-md sticky top-0 z-20">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5"><span>🇯🇵</span> Nihongo N5 Starter</h1>
+        <p id="header-subtitle" class="text-xs text-blue-100">Kaya mo 'yan! 200 Daily Phrases</p>
+      </div>
+      <div id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/20 font-medium">Checking...</div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 pb-24">
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
+      <div id="toast-inner" class="bg-emerald-600 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">✨</span><span id="toast-msg">Saved!</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: QUIZ -->
+    <section id="tab-quiz" class="tab-content space-y-4">
+      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100 grid grid-cols-3 gap-1">
+        <button id="mode-btn-quick" onclick="switchQuizMode('quick')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition">⚡ Quick (5Q)</button>
+        <button id="mode-btn-test" onclick="switchQuizMode('test')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">🏅 Test (20Q)</button>
+        <button id="mode-btn-all" onclick="switchQuizMode('all')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">🏆 All (200Q)</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="category-filter" class="text-xs font-bold text-slate-500 whitespace-nowrap">📂 Topic:</label>
+        <select id="category-filter" onchange="startNewQuiz()" class="flex-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-2xs focus:outline-none focus:border-indigo-500">
+          <option value="ALL">All Topics (200 Phrases)</option>
+        </select>
+      </div>
+
+      <div id="quiz-active-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+          <span id="quiz-progress-text" class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Question 1 / 5</span>
+          <span id="quiz-score-live" class="text-xs font-semibold text-slate-500">Score: 0</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+          <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%;"></div>
+        </div>
+        <div class="text-center py-4 px-3 bg-slate-50 rounded-2xl border border-slate-100 mb-4">
+          <span id="quiz-situation-tag" class="inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">👋 Greetings</span>
+          <div id="quiz-question-romaji" class="text-2xl font-extrabold text-indigo-700 leading-snug mb-0.5">ohayou</div>
+          <div id="quiz-question-jp" class="text-sm font-medium jp-font text-slate-500 mb-3">おはよう</div>
+          <div id="quiz-illustration" class="w-36 h-24 mx-auto mb-3 rounded-2xl border border-slate-200/80 flex items-center justify-center text-5xl shadow-xs">🌅</div>
+          <button onclick="speakQuizWord()" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-white px-3.5 py-1.5 rounded-full border border-blue-100 shadow-xs active:scale-95"><span>🔊</span> Listen</button>
+        </div>
+        <div id="quiz-options" class="space-y-2.5"></div>
+        <div id="quiz-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm">
+          <p id="quiz-feedback-title" class="font-bold"></p>
+          <p id="quiz-feedback-detail" class="text-xs mt-1"></p>
+          <button onclick="nextQuizQuestion()" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm active:scale-95 transition">Next Question ▶</button>
+        </div>
+      </div>
+
+      <div id="quiz-result-card" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+        <div class="text-center py-2">
+          <div id="quiz-result-emoji" class="text-4xl mb-2">🎉</div>
+          <span id="quiz-result-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">N5 Starter Check</span>
+          <h2 id="quiz-result-headline" class="text-xl font-bold text-slate-900">Magaling! Great job!</h2>
+          <p class="text-sm text-slate-500 mt-1">Score: <span id="quiz-final-score" class="font-bold text-indigo-600 text-lg">5 / 5</span> (<span id="quiz-final-percent" class="font-semibold text-slate-700">100%</span>)</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">📤 Share Result to Progress Log</span>
+            <span id="send-status-label" class="text-[11px] font-semibold text-amber-600">Ready to send</span>
+          </div>
+          <p id="send-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5 break-all"></p>
+          <button id="btn-send-result" onclick="submitQuizResult()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5"><span>📤</span> Send Result</button>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Review Answers</h3>
+          <div id="quiz-review-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+        <button onclick="startNewQuiz()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">🔄 Play Again (Shuffle)</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: PROGRESS -->
+    <section id="tab-progress" class="tab-content hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100"><div id="stat-total" class="text-2xl font-bold text-indigo-600">0</div><div class="text-[11px] font-medium text-slate-500 mt-0.5">Total Logs</div></div>
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100"><div id="stat-quiz" class="text-2xl font-bold text-amber-600">0</div><div class="text-[11px] font-medium text-slate-500 mt-0.5">Quick Quizzes</div></div>
+        <div class="bg-white rounded-2xl p-3.5 text-center shadow-sm border border-slate-100"><div id="stat-test" class="text-2xl font-bold text-emerald-600">0</div><div class="text-[11px] font-medium text-slate-500 mt-0.5">Tests Done</div></div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Study History</h2>
+            <p id="progress-source-note" class="text-xs text-slate-500">Ang galing! Every step counts.</p>
+          </div>
+          <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg active:scale-95 transition">↻ Refresh</button>
+        </div>
+        <div id="progress-list" class="space-y-2.5"><p class="text-xs text-slate-400 text-center py-6">Loading logs...</p></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: APPENDIX (GOJUON) -->
+    <section id="tab-appendix" class="tab-content hidden space-y-4">
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-amber-900">
+        <span class="font-bold">📎 Appendix:</span> Tap any Hiragana tile to hear the sound and check pronunciation tips.
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 sticky top-[62px] z-10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="chart-selected-char" class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-3xl font-bold jp-font border border-indigo-100">あ</div>
+          <div>
+            <div class="flex items-center gap-2"><span id="chart-selected-romaji" class="text-xl font-bold text-slate-800">a</span><span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Reference</span></div>
+            <p id="chart-selected-tip" class="text-xs text-slate-600 mt-0.5">Like 'a' in 'father' or Tagalog 'araw'.</p>
+          </div>
+        </div>
+        <button onclick="speakSelectedChartChar()" class="w-11 h-11 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white flex items-center justify-center shadow-sm transition text-lg" aria-label="Play audio">🔊</button>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+        <div class="grid grid-cols-5 gap-2 text-center text-[11px] font-bold text-slate-400 mb-2"><div>A</div><div>I</div><div>U</div><div>E</div><div>O</div></div>
+        <div id="gojuon-grid" class="grid grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 pb-safe">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold"><span class="text-xl">🎯</span><span class="text-[11px]">N5 Quiz</span></button>
+      <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium"><span class="text-xl">📊</span><span class="text-[11px]">Progress</span></button>
+      <button onclick="switchTab('appendix')" id="nav-appendix" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium"><span class="text-xl">📎</span><span class="text-[11px]">Appendix</span></button>
+    </div>
+  </nav>
+
+  <script>
+    const ART_BADGES = {
+      morning: ["🌅", "from-amber-100 to-orange-100"], afternoon: ["☀️", "from-sky-100 to-blue-100"],
+      evening: ["🌆", "from-indigo-100 to-purple-100"], night: ["🌙", "from-slate-800 to-indigo-950"],
+      genki_ask: ["🙋", "from-emerald-100 to-teal-100"], genki_fine: ["😄", "from-yellow-100 to-amber-100"],
+      chat_phone: ["💬", "from-indigo-100 to-blue-100"], reunion: ["🤗", "from-rose-100 to-pink-100"],
+      first_meet: ["🤝", "from-green-100 to-emerald-100"], see_you: ["👋", "from-blue-100 to-sky-100"],
+      price: ["🏷️", "from-amber-100 to-yellow-100"], point_item: ["👉", "from-violet-100 to-purple-100"],
+      water: ["🥤", "from-cyan-100 to-sky-100"], card_pay: ["💳", "from-sky-100 to-indigo-100"],
+      bag: ["🛍️", "from-emerald-100 to-green-100"], thanks: ["🎁", "from-orange-100 to-amber-100"],
+      delicious: ["🍜", "from-red-100 to-orange-100"], cute: ["🌸", "from-pink-100 to-rose-100"],
+      thumbs_up: ["👍", "from-blue-100 to-indigo-100"], menu: ["📖", "from-amber-100 to-orange-100"],
+      place: ["📍", "from-emerald-100 to-teal-100"], train: ["🚃", "from-indigo-100 to-blue-100"],
+      clock: ["🕒", "from-slate-100 to-blue-100"], heart: ["❤️", "from-rose-100 to-red-100"]
+    };
+
+    // Built-in 200 N5 Phrases (tag|art|romaji|jp|en|tl)
+    const RAW_PHRASES_200 = [
+      "👋 Greetings|morning|ohayou|おはよう|Good morning (casual)|Magandang umaga",
+      "👋 Greetings|morning|ohayou gozaimasu|おはようございます|Good morning (polite)|Magandang umaga po",
+      "👋 Greetings|afternoon|konnichiwa|こんにちは|Hello / Good afternoon|Magandang hapon / Kumusta",
+      "👋 Greetings|evening|konbanwa|こんばんは|Good evening|Magandang gabi",
+      "👋 Greetings|night|oyasumi|おやすみ|Good night (casual)|Magandang gabi (matutulog na)",
+      "👋 Greetings|night|oyasuminasai|おやすみなさい|Good night (polite)|Magandang gabi po",
+      "👋 Greetings|genki_ask|genki?|げんき？|How are you? (casual)|Kumusta ka?",
+      "👋 Greetings|genki_ask|ogenki desu ka?|おげんきですか？|How are you? (polite)|Kumusta po kayo?",
+      "👋 Greetings|genki_fine|genki desu!|げんきです！|I'm fine / doing well!|Mabuti naman!",
+      "👋 Greetings|chat_phone|hisashiburi!|ひさしぶり！|Long time no see!|Matagal na tayong hindi nagkita!",
+      "👋 Greetings|reunion|aitakatta!|あいたかった！|I missed you / wanted to see you!|Na-miss kita!",
+      "👋 Greetings|first_meet|hajimemashite|はじめまして|Nice to meet you|Ikinagagalak kitang makilala",
+      "👋 Greetings|first_meet|yoroshiku onegaishimasu|よろしく おねがいします|Please treat me well / Nice to meet you|Ikaw na ang bahala / Salamat po",
+      "👋 Greetings|see_you|mata ne!|またね！|See you later!|Hanggang sa muli!",
+      "👋 Greetings|see_you|mata ashita|また あした|See you tomorrow|Kita tayo bukas",
+      "👋 Greetings|see_you|ja, mata|じゃ、また|Well then, see you|Sige, hanggang sa susunod",
+      "👋 Greetings|see_you|ki o tsukete|きをつけて|Take care!|Mag-ingat ka!",
+      "👋 Greetings|reunion|okaeri|おかえり|Welcome back / home|Maligayang pagbabalik",
+      "👋 Greetings|reunion|tadaima|ただいま|I'm back / I'm home|Nandito na ako",
+      "👋 Greetings|see_you|ittekimasu|いってきます|I'm heading out|Aalis na ako",
+      "👋 Greetings|see_you|itterasshai|いってらっしゃい|Have a safe trip / See you|Ingat sa pag-alis",
+      "👋 Greetings|see_you|sayounara|さようなら|Goodbye|Paalam",
+      "✨ Gratitude & Praise|thanks|arigatou!|ありがとう！|Thank you!|Salamat!",
+      "✨ Gratitude & Praise|thanks|arigatou gozaimasu|ありがとうございます|Thank you very much|Maraming salamat po",
+      "✨ Gratitude & Praise|thanks|doumo arigatou|どうも ありがとう|Thanks a lot|Maraming salamat",
+      "✨ Gratitude & Praise|thumbs_up|dou itashimashite|どういたしまして|You're welcome|Walang anuman",
+      "✨ Gratitude & Praise|place|sumimasen|すみません|Excuse me / I'm sorry|Makikiraan po / Pasensya na",
+      "✨ Gratitude & Praise|place|gomen nasai|ごめんなさい|I'm sorry|Pasensya na / Patawad",
+      "✨ Gratitude & Praise|thumbs_up|daijoubu desu|だいじょうぶです|It's okay / I'm fine|Ayos lang / Okay lang",
+      "✨ Gratitude & Praise|thumbs_up|daijoubu?|だいじょうぶ？|Are you okay?|Ayos ka lang ba?",
+      "✨ Gratitude & Praise|cute|kawaii!|かわいい！|Cute! / Pretty!|Ang cute! / Maganda!",
+      "✨ Gratitude & Praise|thumbs_up|sugoi!|すごい！|Amazing! / Awesome!|Ang galing!",
+      "✨ Gratitude & Praise|thumbs_up|ii ne!|いいね！|Nice! / Sounds good!|Maganda 'yan!",
+      "✨ Gratitude & Praise|heart|suki desu|すきです|I like it / I like you|Gusto ko ito / Gusto kita",
+      "✨ Gratitude & Praise|heart|daisuki!|だいすき！|I love it! / I love you!|Gustong-gusto ko! / Mahal kita!",
+      "✨ Gratitude & Praise|genki_fine|tanoshii!|たのしい！|Fun! / Enjoyable!|Masaya!",
+      "✨ Gratitude & Praise|genki_fine|ureshii!|うれしい！|I'm happy! / Glad!|Masaya ako!",
+      "✨ Gratitude & Praise|thumbs_up|ganbatte!|がんばって！|Good luck! / Do your best!|Kaya mo 'yan!",
+      "✨ Gratitude & Praise|thanks|otsukaresama|おつかれさま|Good work today / Thanks for your effort|Salamat sa trabaho mo ngayon",
+      "✨ Gratitude & Praise|thumbs_up|omedetou!|おめでとう！|Congratulations!|Binabati kita!",
+      "🍽️ Dining|delicious|oishii!|おいしい！|Delicious! / Yummy!|Masarap!",
+      "🍽️ Dining|delicious|itadakimasu|いただきます|Let's eat (before meal)|Kain na tayo (bago kumain)",
+      "🍽️ Dining|thanks|gochisousama deshita|ごちそうさまでした|Thank you for the meal|Salamat sa pagkain",
+      "🍽️ Dining|water|mizu kudasai|みず ください|Water, please|Tubig po, pakisuyo",
+      "🍽️ Dining|menu|menyuu kudasai|メニュー ください|Menu, please|Menu po, pakisuyo",
+      "🍽️ Dining|point_item|kore kudasai|これ ください|This one, please|Ito po, pakisuyo",
+      "🍽️ Dining|menu|osusume wa nan desu ka?|おすすめは なんですか？|What do you recommend?|Ano po ang mairerekomenda ninyo?",
+      "🍽️ Dining|delicious|onaka suita|おなか すいた|I'm hungry|Gutom na ako",
+      "🍽️ Dining|water|nodo kawaita|のど かわいた|I'm thirsty|Uhaw na ako",
+      "🍽️ Dining|delicious|onaka ippai|おなか いっぱい|I'm full|Busog na ako",
+      "🍽️ Dining|card_pay|okaikei onegaishimasu|おかいけい おねがいします|Check / Bill, please|Bill po, pakisuyo",
+      "🍽️ Dining|delicious|karai desu ka?|からいですか？|Is it spicy?|Maanghang ba ito?",
+      "🍽️ Dining|delicious|amai!|あまい！|Sweet!|Matamis!",
+      "🍽️ Dining|water|atsui!|あつい！|Hot!|Mainit!",
+      "🍽️ Dining|water|tsumetai!|つめたい！|Cold (drink/touch)!|Malamig!",
+      "🍽️ Dining|menu|futari desu|ふたりです|Table for two|Dalawa po kami",
+      "🍽️ Dining|menu|hitori desu|ひとりです|Table for one|Isa lang po ako",
+      "🍽️ Dining|thanks|kanpai!|かんぱい！|Cheers!|Tagay! / Cheers!",
+      "🍽️ Dining|delicious|mou sukoshi|もう すこし|A little more|Kaunti pa",
+      "🍽️ Dining|thumbs_up|kekkou desu|けっこうです|No thank you / I'm good|Hindi na po, salamat",
+      "🛍️ Shopping|price|ikura desu ka?|いくらですか？|How much is this?|Magkano ito?",
+      "🛍️ Shopping|point_item|kore wa nan desu ka?|これは なんですか？|What is this?|Ano ito?",
+      "🛍️ Shopping|point_item|sore misete kudasai|それ みせて ください|Please show me that|Pakipakita po niyan",
+      "🛍️ Shopping|card_pay|kaado tsukaemasu ka?|カード つかえますか？|Can I use a credit card?|Pwede bang gumamit ng card?",
+      "🛍️ Shopping|card_pay|genkin de|げんきんで|In cash, please|Cash po",
+      "🛍️ Shopping|bag|fukuro kudasai|ふくろ ください|A bag, please|Supot / bag po, pakisuyo",
+      "🛍️ Shopping|bag|fukuro wa irimasen|ふくろは いりません|I don't need a bag|Hindi ko na po kailangan ng bag",
+      "🛍️ Shopping|price|takai!|たかい！|Expensive! / High!|Mahal!",
+      "🛍️ Shopping|price|yasui!|やすい！|Cheap! / Affordable!|Mura!",
+      "🛍️ Shopping|cute|ookii|おおきい|Big / Large|Malaki",
+      "🛍️ Shopping|cute|chiisai|ちいさい|Small / Little|Maliit",
+      "🛍️ Shopping|point_item|hoka no iro arimasu ka?|ほかの いろ ありますか？|Do you have other colors?|May ibang kulay pa ba kayo?",
+      "🛍️ Shopping|bag|atarashii|あたらしい|New|Bago",
+      "🛍️ Shopping|card_pay|reshiito kudasai|レシート ください|Receipt, please|Resibo po, pakisuyo",
+      "🛍️ Shopping|bag|omiyage|おみやげ|Souvenir / Gift|Pasalubong",
+      "🗺️ Getting Around|place|toire wa doko desu ka?|トイレは どこですか？|Where is the restroom?|Nasaan ang CR / banyo?",
+      "🗺️ Getting Around|train|eki wa doko desu ka?|えきは どこですか？|Where is the station?|Nasaan ang istasyon?",
+      "🗺️ Getting Around|place|koko wa doko desu ka?|ここは どこですか？|Where am I / What is this place?|Nasaan tayo / Anong lugar ito?",
+      "🗺️ Getting Around|place|migi|みぎ|Right|Kanan",
+      "🗺️ Getting Around|place|hidari|ひだり|Left|Kaliwa",
+      "🗺️ Getting Around|place|massugu|まっすぐ|Straight ahead|Diretso lang",
+      "🗺️ Getting Around|place|chikai|ちかい|Near / Close|Malapit",
+      "🗺️ Getting Around|place|tooi|とおい|Far|Malayo",
+      "🗺️ Getting Around|train|densha|でんしゃ|Train|Tren",
+      "🗺️ Getting Around|train|kippu|きっぷ|Ticket|Tiket",
+      "🗺️ Getting Around|train|deguchi|でぐち|Exit|Labasan / Exit",
+      "🗺️ Getting Around|train|iriguchi|いりぐち|Entrance|Pasukan / Entrance",
+      "🗺️ Getting Around|place|chizu|ちず|Map|Mapa",
+      "🗺️ Getting Around|place|tasukete!|たすけて！|Help!|Tulong!",
+      "🗺️ Getting Around|place|mayoimashita|まよいました|I'm lost|Naligaw ako",
+      "💬 Daily Talk & Time|clock|ima nanji desu ka?|いま なんじですか？|What time is it now?|Anong oras na ngayon?",
+      "💬 Daily Talk & Time|clock|kyou|きょう|Today|Ngayong araw",
+      "💬 Daily Talk & Time|clock|ashita|あした|Tomorrow|Bukas",
+      "💬 Daily Talk & Time|clock|kinou|きのう|Yesterday|Kahapon",
+      "💬 Daily Talk & Time|chat_phone|wakarimasu|わかります|I understand|Naiintindihan ko",
+      "💬 Daily Talk & Time|chat_phone|wakarimasen|わかりません|I don't understand|Hindi ko naiintindihan",
+      "💬 Daily Talk & Time|chat_phone|mou ichido onegaishimasu|もう いちど おねがいします|One more time, please|Isa pa pong beses, pakisuyo",
+      "💬 Daily Talk & Time|chat_phone|yukkuri hanashite kudasai|ゆっくり はなして ください|Please speak slowly|Magsalita po nang dahan-dahan",
+      "💬 Daily Talk & Time|chat_phone|hai|はい|Yes|Oo / Opo",
+      "💬 Daily Talk & Time|chat_phone|iie|いいえ|No|Hindi / Hindi po",
+      "🔢 Numbers & Counting|price|ichi|いち|One (1)|Isa (1)",
+      "🔢 Numbers & Counting|price|ni|に|Two (2)|Dalawa (2)",
+      "🔢 Numbers & Counting|price|san|さん|Three (3)|Tatlo (3)",
+      "🔢 Numbers & Counting|price|yon / shi|よん / し|Four (4)|Apat (4)",
+      "🔢 Numbers & Counting|price|go|ご|Five (5)|Lima (5)",
+      "🔢 Numbers & Counting|price|roku|ろく|Six (6)|Anim (6)",
+      "🔢 Numbers & Counting|price|nana / shichi|なな / しち|Seven (7)|Pito (7)",
+      "🔢 Numbers & Counting|price|hachi|はち|Eight (8)|Walo (8)",
+      "🔢 Numbers & Counting|price|kyuu / ku|きゅう / く|Nine (9)|Siyam (9)",
+      "🔢 Numbers & Counting|price|juu|じゅう|Ten (10)|Sampu (10)",
+      "🔢 Numbers & Counting|price|hyaku|ひゃく|One hundred (100)|Isang daan (100)",
+      "🔢 Numbers & Counting|price|sen|せん|One thousand (1,000)|Isang libo (1,000)",
+      "🔢 Numbers & Counting|price|ichiman|いちまん|Ten thousand (10,000)|Sampung libo (10,000)",
+      "🔢 Numbers & Counting|point_item|hitotsu|ひとつ|One item / thing|Isang piraso",
+      "🔢 Numbers & Counting|point_item|futatsu|ふたつ|Two items / things|Dalawang piraso",
+      "🔢 Numbers & Counting|point_item|mittsu|みっつ|Three items / things|Tatlong piraso",
+      "🔢 Numbers & Counting|clock|ippun|いっぷん|One minute|Isang minuto",
+      "🔢 Numbers & Counting|clock|juppun|じゅっぷん|Ten minutes|Sampung minuto",
+      "🔢 Numbers & Counting|clock|han|はん|Half (past the hour)|Kalahati / Media",
+      "🔢 Numbers & Counting|price|zenbu de|ぜんぶで|In total / Altogether|Lahat-lahat",
+      "🌤️ Weather & Seasons|afternoon|ii tenki desu ne|いい てんきですね|Nice weather, isn't it?|Maganda ang panahon, hindi ba?",
+      "🌤️ Weather & Seasons|water|ame ga futte imasu|あめが ふっています|It's raining|Umuulan",
+      "🌤️ Weather & Seasons|night|yuki|ゆき|Snow|Niyebe / Snow",
+      "🌤️ Weather & Seasons|afternoon|atsui desu ne|あついですね|It's hot today, isn't it?|Mainit ngayon, ano?",
+      "🌤️ Weather & Seasons|night|samui!|さむい！|It's cold (weather)!|Malamig ang panahon!",
+      "🌤️ Weather & Seasons|morning|suzushii|すずしい|Cool / Refreshing|Presko / Malamig-lamig",
+      "🌤️ Weather & Seasons|morning|atatakai|あたたかい|Warm|Mainit-init / Maaliwalas",
+      "🌤️ Weather & Seasons|cute|haru|はる|Spring|Tagsibol / Spring",
+      "🌤️ Weather & Seasons|afternoon|natsu|なつ|Summer|Tag-init / Summer",
+      "🌤️ Weather & Seasons|evening|aki|あき|Autumn / Fall|Taglagas / Autumn",
+      "🌤️ Weather & Seasons|night|fuyu|ふゆ|Winter|Taglamig / Winter",
+      "🌤️ Weather & Seasons|cute|sakura|さくら|Cherry blossoms|Bulaklak ng sakura",
+      "🌤️ Weather & Seasons|bag|kasa|かさ|Umbrella|Payong",
+      "🌤️ Weather & Seasons|afternoon|hare|はれ|Sunny / Clear sky|Maaraw / Maaliwalas",
+      "🌤️ Weather & Seasons|evening|kumori|くもり|Cloudy|Maulap",
+      "💪 Feelings & Health|genki_fine|tsukaremashita|つかれました|I'm tired|Pagod na ako",
+      "💪 Feelings & Health|night|nemui|ねむい|I'm sleepy|Inaantok ako",
+      "💪 Feelings & Health|place|itai!|いたい！|Ouch! / It hurts!|Aray! / Masakit!",
+      "💪 Feelings & Health|place|atama ga itai|あたまが いたい|I have a headache|Masakit ang ulo ko",
+      "💪 Feelings & Health|place|onaka ga itai|おなかが いたい|I have a stomachache|Masakit ang tiyan ko",
+      "💪 Feelings & Health|place|kaze o hikimashita|かぜを ひきました|I caught a cold|Sinisipon / nilalagnat ako",
+      "💪 Feelings & Health|place|netsu ga arimasu|ねつが あります|I have a fever|May lagnat ako",
+      "💪 Feelings & Health|place|kusuri|くすり|Medicine|Gamot",
+      "💪 Feelings & Health|place|byouin|びょういん|Hospital / Clinic|Ospital / Klinika",
+      "💪 Feelings & Health|thumbs_up|yasumimasu|やすみます|I will rest / take a break|Magpapahinga muna ako",
+      "💪 Feelings & Health|heart|shinpai shinaide|しんぱい しないで|Don't worry|Huwag kang mag-alala",
+      "💪 Feelings & Health|genki_fine|bikkuri shita!|びっくりした！|I was surprised!|Nagulat ako!",
+      "💪 Feelings & Health|clock|isogashii|いそがしい|Busy|Abala / Busy",
+      "💪 Feelings & Health|genki_fine|hima desu|ひまです|I'm free (not busy)|Wala akong ginagawa / Libre ako",
+      "💪 Feelings & Health|heart|aitai|あいたい|I want to see you|Gusto kitang makita",
+      "🏠 Daily Life|delicious|tabemasu|たべます|To eat / I will eat|Kakain / Kumakain",
+      "🏠 Daily Life|water|nomimasu|のみます|To drink / I will drink|Iinom / Umiinom",
+      "🏠 Daily Life|train|ikimasu|いきます|To go / I will go|Pupunta / Aalis",
+      "🏠 Daily Life|reunion|kimasu|きます|To come|Darating / Pupunta rito",
+      "🏠 Daily Life|reunion|kaerimasu|かえります|To return home|Uwi na / Babalik sa bahay",
+      "🏠 Daily Life|night|nemasu|ねます|To sleep / go to bed|Matutulog",
+      "🏠 Daily Life|morning|okimasu|おきます|To wake up|Gigising",
+      "🏠 Daily Life|bag|kaimasu|かいます|To buy|Bibili",
+      "🏠 Daily Life|menu|mimasu|みます|To see / watch / look|Titingin / Manonood",
+      "🏠 Daily Life|chat_phone|kikimasu|ききます|To listen / ask|Makikinig / Magtatanong",
+      "🏠 Daily Life|menu|yomimasu|よみます|To read|Magbabasa",
+      "🏠 Daily Life|chat_phone|kakimasu|かきます|To write|Magsusulat",
+      "🏠 Daily Life|chat_phone|hanashimasu|はなします|To speak / talk|Magsasalita / Makikipag-usap",
+      "🏠 Daily Life|thumbs_up|benkyou shimasu|べんきょう します|To study|Mag-aaral",
+      "🏠 Daily Life|thanks|shigoto|しごと|Work / Job|Trabaho",
+      "🏠 Daily Life|reunion|uchi / ie|うち / いえ|Home / House|Bahay",
+      "🏠 Daily Life|chat_phone|denwa|でんわ|Telephone / Phone call|Telepono / Tawag",
+      "🏠 Daily Life|cute|shashin|しゃしん|Photo / Picture|Larawan / Picture",
+      "🏠 Daily Life|cute|shashin o totte mo ii desu ka?|しゃしんを とっても いいですか？|May I take a photo?|Pwede bang kumuha ng litrato?",
+      "🏠 Daily Life|thumbs_up|chotto matte kudasai|ちょっと まって ください|Please wait a moment|Sandali lang po, pakihintay",
+      "✈️ Travel & Hotel|train|kuukou|くうこう|Airport|Paliparan / Airport",
+      "✈️ Travel & Hotel|train|hikouki|ひこうき|Airplane|Eroplano",
+      "✈️ Travel & Hotel|bag|pasupooto|パスポート|Passport|Pasaporte",
+      "✈️ Travel & Hotel|bag|nimotsu|にもつ|Luggage / Baggage|Bagahe",
+      "✈️ Travel & Hotel|reunion|hoteru|ホテル|Hotel|Hotel",
+      "✈️ Travel & Hotel|reunion|chekkuin onegaishimasu|チェックイン おねがいします|Check-in, please|Magche-check in po",
+      "✈️ Travel & Hotel|reunion|chekkuauto|チェックアウト|Check-out|Check-out",
+      "✈️ Travel & Hotel|bag|kagi|かぎ|Key|Susi",
+      "✈️ Travel & Hotel|reunion|heya|へや|Room|Kwarto / Silid",
+      "✈️ Travel & Hotel|chat_phone|Wi-Fi arimasu ka?|Wi-Fi ありますか？|Is there Wi-Fi?|May Wi-Fi po ba?",
+      "✈️ Travel & Hotel|chat_phone|pasuwaado wa nan desu ka?|パスワードは なんですか？|What is the password?|Ano po ang password?",
+      "✈️ Travel & Hotel|train|takushii|タクシー|Taxi|Taxi",
+      "✈️ Travel & Hotel|train|basu|バス|Bus|Bus",
+      "✈️ Travel & Hotel|bag|konbini|コンビニ|Convenience store|Convenience store",
+      "✈️ Travel & Hotel|water|onsen|おんせん|Hot spring|Hot spring / Bukal",
+      "💬 Everyday Chat|chat_phone|sou desu ne|そうですね|That's right / Let me see|Oo nga po / Tingnan natin",
+      "💬 Everyday Chat|chat_phone|hontou desu ka?|ほんとうですか？|Really? / Is that true?|Totoo ba?",
+      "💬 Everyday Chat|chat_phone|naruhodo|なるほど|I see / Makes sense|Ganoon pala / Naiintindihan ko",
+      "💬 Everyday Chat|chat_phone|mochiron!|もちろん！|Of course!|Syempre naman!",
+      "💬 Everyday Chat|chat_phone|tabun|たぶん|Maybe / Probably|Siguro / Marahil",
+      "💬 Everyday Chat|chat_phone|chotto|ちょっと|A little / Excuse me...|Kaunti lang / Sandali...",
+      "💬 Everyday Chat|thumbs_up|totemo|とても|Very / Really|Sobrang / Napaka-",
+      "💬 Everyday Chat|thumbs_up|sukoshi|すこし|A little / A few|Kaunti",
+      "💬 Everyday Chat|chat_phone|naze / doushite?|なぜ / どうして？|Why?|Bakit?",
+      "💬 Everyday Chat|chat_phone|itsu?|いつ？|When?|Kailan?",
+      "💬 Everyday Chat|place|doko?|どこ？|Where?|Saan?",
+      "💬 Everyday Chat|first_meet|dare?|だれ？|Who?|Sino?",
+      "💬 Everyday Chat|point_item|dore?|どれ？|Which one?|Alin dito?",
+      "💬 Everyday Chat|chat_phone|nan / nani?|なん / なに？|What?|Ano?",
+      "💬 Everyday Chat|heart|issho ni ikimashou!|いっしょに いきましょう！|Let's go together!|Sabay na tayong pumunta!"
+    ];
+
+    const BUILTIN_PHRASES = RAW_PHRASES_200.map(row => {
+      const [tag, art, romaji, jp, en, tl] = row.split("|");
+      return { tag, art, romaji, jp, en, tl };
+    });
+
+    const GOJUON_ROWS = [
+      "あ|a|Like 'a' in 'father' or Tagalog 'araw'.", "い|i|Like 'ee' in 'see' or Tagalog 'ikaw'.", "う|u|Like 'oo' in 'food', lips relaxed.", "え|e|Like 'e' in 'bed' or Tagalog 'eroplano'.", "お|o|Like 'o' in 'more' or Tagalog 'opo'.",
+      "か|ka|Like 'ka' in Tagalog 'kain'.", "き|ki|Like 'key' in English.", "く|ku|Like 'coo' in 'cool'.", "け|ke|Like 'ke' in 'kettle'.", "こ|ko|Like 'co' in 'coin'.",
+      "さ|sa|Like 'sa' in Tagalog 'salamat'.", "し|shi|Pronounced 'shi' (like 'she'), NOT 'si'.", "す|su|Like 'soo' in 'soon' (short sound).", "せ|se|Like 'se' in 'set'.", "そ|so|Like 'so' in 'soda'.",
+      "た|ta|Like 'ta' in Tagalog 'tayo'.", "ち|chi|Pronounced 'chi' (like 'cheese'), NOT 'ti'.", "つ|tsu|Like 'ts' in 'cats' + u.", "て|te|Like 'te' in 'ten'.", "と|to|Like 'to' in 'toy'.",
+      "な|na|Like 'na' in Tagalog 'nanay'.", "に|ni|Like 'nee' in 'need'.", "ぬ|nu|Like 'noo' in 'noodle'.", "ね|ne|Like 'ne' in 'net'.", "の|no|Like 'no' in 'note'.",
+      "は|ha|Like 'ha' in 'happy' ('wa' as particle).", "ひ|hi|Like 'he' in 'heat'.", "ふ|fu|Soft 'fu'—blow air gently between lips.", "へ|he|Like 'he' in 'help' ('e' as particle).", "ほ|ho|Like 'ho' in 'hope'.",
+      "ま|ma|Like 'ma' in Tagalog 'mahal'.", "み|mi|Like 'me' in 'meet'.", "む|mu|Like 'moo' in 'moon'.", "め|me|Like 'me' in 'men'.", "も|mo|Like 'mo' in 'more'.",
+      "や|ya|Like 'ya' in 'yard'.", "", "ゆ|yu|Like 'you' in English.", "", "よ|yo|Like 'yo' in 'yoga'.",
+      "ら|ra|Light tongue tap (like Tagalog 'r').", "り|ri|Light tap 'ri'.", "る|ru|Light tap 'ru'.", "れ|re|Light tap 're'.", "ろ|ro|Light tap 'ro'.",
+      "わ|wa|Like 'wa' in 'water' or Tagalog 'wala'.", "", "", "", "を|wo (o)|Pronounced 'o' (grammar particle).",
+      "ん|n|Nasal 'n' sound at the end of a syllable."
+    ];
+
+    const $ = id => document.getElementById(id);
+    let sb = null, sbPromise = null, phraseBank = [...BUILTIN_PHRASES];
+    let quizMode = 'quick', quizQuestions = [], qIdx = 0, score = 0, answered = false, history = [], submitted = false;
+    let selectedChar = { char: "あ", romaji: "a", tip: "Like 'a' in 'father' or Tagalog 'araw'." };
+
+    const setBadge = (ok, txt) => {
+      const b = $("sync-badge");
+      b.textContent = txt;
+      b.className = `text-[11px] px-2.5 py-1 rounded-full font-medium text-white ${ok === true ? "bg-emerald-500/30" : ok === false ? "bg-rose-500/40" : "bg-white/20"}`;
+    };
+
+    function refreshCategoryFilter() {
+      const sel = $("category-filter");
+      const prev = sel.value || "ALL";
+      const counts = {};
+      phraseBank.forEach(p => counts[p.tag] = (counts[p.tag] || 0) + 1);
+      sel.innerHTML = `<option value="ALL">All Topics (${phraseBank.length} Phrases)</option>` +
+        Object.entries(counts).map(([tag, cnt]) => `<option value="${tag}">${tag} (${cnt})</option>`).join("");
+      if (prev === "ALL" || counts[prev]) sel.value = prev;
+    }
+
+    const updateCounts = () => {
+      const pool = getFilteredPool();
+      $("header-subtitle").textContent = `Kaya mo 'yan! ${phraseBank.length} Daily Phrases`;
+      $("mode-btn-all").textContent = `🏆 All (${pool.length}Q)`;
+    };
+
+    const getFilteredPool = () => {
+      const cat = $("category-filter")?.value || "ALL";
+      const filtered = cat === "ALL" ? phraseBank : phraseBank.filter(p => p.tag === cat);
+      return filtered.length >= 4 ? filtered : phraseBank;
+    };
+
+    const getClient = () => sb ? Promise.resolve(sb) : (sbPromise ||= (async () => {
+      setBadge(null, "Connecting...");
+      const [, sdkOk] = await CDN_READY;
+      if (!sdkOk || !window.supabase) { setBadge(false, "⚠️ SDK Error"); return null; }
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      setBadge(true, "☁️ Cloud Ready");
+      return sb;
+    })());
+
+    async function syncPhrases() {
+      refreshCategoryFilter();
+      updateCounts();
+
+      const client = await getClient();
+      if (!client) return false;
+      const { data, error } = await client.from("phrases").select("tag,art,romaji,jp,en,tl").eq("is_active", true).order("id");
+      if (!error && Array.isArray(data) && data.length >= BUILTIN_PHRASES.length) {
+        phraseBank = data;
+        refreshCategoryFilter();
+        updateCounts();
+        return true;
+      }
+      return false;
+    }
+
+    function speakJapanese(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP"; u.rate = 0.9;
+        const v = (speechSynthesis.getVoices() || []).find(x => x.lang?.toLowerCase().startsWith("ja"));
+        if (v) u.voice = v;
+        speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    const speakQuizWord = () => quizQuestions[qIdx] && speakJapanese(quizQuestions[qIdx].jp);
+    const speakSelectedChartChar = () => selectedChar && speakJapanese(selectedChar.char);
+
+    const shuffle = arr => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    };
+
+    function switchQuizMode(mode) {
+      quizMode = mode;
+      ["quick", "test", "all"].forEach(m => {
+        $(`mode-btn-${m}`).className = m === mode
+          ? "py-2.5 px-2 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition"
+          : "py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition";
+      });
+      startNewQuiz();
+    }
+
+    function startNewQuiz() {
+      const pool = getFilteredPool();
+      updateCounts();
+      const count = quizMode === "quick" ? 5 : quizMode === "test" ? 20 : pool.length;
+      quizQuestions = shuffle(pool).slice(0, Math.min(count, pool.length));
+      qIdx = 0; score = 0; history = []; submitted = false;
+      $("quiz-active-card").classList.remove("hidden");
+      $("quiz-result-card").classList.add("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const total = quizQuestions.length, q = quizQuestions[qIdx];
+      $("quiz-progress-text").textContent = `Question ${qIdx + 1} / ${total}`;
+      $("quiz-score-live").textContent = `Score: ${score}`;
+      $("quiz-progress-bar").style.width = `${((qIdx + 1) / total) * 100}%`;
+      $("quiz-situation-tag").textContent = q.tag;
+      $("quiz-question-romaji").textContent = q.romaji;
+      $("quiz-question-jp").textContent = q.jp;
+
+      const [emoji, grad] = ART_BADGES[q.art] || ART_BADGES.thumbs_up;
+      const ill = $("quiz-illustration");
+      ill.className = `w-36 h-24 mx-auto mb-3 rounded-2xl border border-slate-200/80 flex items-center justify-center text-5xl shadow-xs bg-gradient-to-br ${grad}`;
+      ill.textContent = emoji;
+
+      const choices = shuffle([q, ...shuffle(phraseBank.filter(x => x.romaji !== q.romaji)).slice(0, 3)]);
+      const optBox = $("quiz-options");
+      optBox.innerHTML = "";
+      choices.forEach(c => {
+        const b = document.createElement("button");
+        b.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] transition flex flex-col gap-0.5";
+        b.innerHTML = `<span class="text-sm font-bold text-slate-800">${c.en}</span><span class="text-xs text-slate-500">${c.tl}</span>`;
+        b.onclick = () => checkAnswer(b, c, q);
+        optBox.appendChild(b);
+      });
+      $("quiz-feedback").classList.add("hidden");
+    }
+
+    function checkAnswer(btn, chosen, correct) {
+      if (answered) return;
+      answered = true;
+      const ok = chosen.romaji === correct.romaji;
+      if (ok) score++;
+      history.push({ ...correct, ok });
+      $("quiz-score-live").textContent = `Score: ${score}`;
+
+      $("quiz-options").querySelectorAll("button").forEach(b => {
+        b.disabled = true;
+        const isRight = b.querySelector("span").textContent === correct.en;
+        b.className = isRight
+          ? "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex flex-col gap-0.5"
+          : (b === btn && !ok)
+            ? "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 flex flex-col gap-0.5"
+            : "w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 opacity-60 flex flex-col gap-0.5";
+      });
+
+      const fb = $("quiz-feedback");
+      fb.className = `mt-4 p-3.5 rounded-xl text-sm border ${ok ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-rose-50 border-rose-200 text-rose-900"}`;
+      $("quiz-feedback-title").textContent = ok ? "✅ Tama! Correct!" : "❌ Oops! Keep going!";
+      $("quiz-feedback-detail").textContent = `${correct.romaji} (${correct.jp}) = "${correct.en}" / "${correct.tl}"`;
+      speakJapanese(correct.jp);
+    }
+
+    function nextQuizQuestion() {
+      if (++qIdx < quizQuestions.length) renderQuestion();
+      else showResults();
+    }
+
+    function showResults() {
+      $("quiz-active-card").classList.add("hidden");
+      $("quiz-result-card").classList.remove("hidden");
+      const total = quizQuestions.length, pct = Math.round((score / total) * 100);
+      $("quiz-final-score").textContent = `${score} / ${total}`;
+      $("quiz-final-percent").textContent = `${pct}%`;
+      $("quiz-result-badge").textContent = quizMode === "quick" ? "⚡ Quick Quiz (5Q)" : quizMode === "test" ? "🏅 Achievement Test (20Q)" : `🏆 Full ${total}Q Challenge`;
+      $("quiz-result-emoji").textContent = pct >= 80 ? "🎉" : pct >= 50 ? "👏" : "💪";
+      $("quiz-result-headline").textContent = pct >= 80 ? "Magaling! Amazing job!" : pct >= 50 ? "Good effort! Kaya mo 'yan!" : "Nice practice! Try again!";
+
+      const btn = $("btn-send-result");
+      btn.disabled = false; btn.classList.remove("opacity-60"); btn.innerHTML = "<span>📤</span> Send Result";
+      $("send-status-label").textContent = "Ready to send";
+      $("send-status-label").className = "text-[11px] font-semibold text-amber-600";
+      $("send-error-msg").classList.add("hidden");
+
+      $("quiz-review-list").innerHTML = history.map(x => `
+        <div class="p-2.5 rounded-xl border text-xs flex items-center justify-between ${x.ok ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"}">
+          <div>
+            <div class="font-bold text-slate-800">${x.ok ? "✅" : "❌"} ${x.romaji} <span class="jp-font font-normal text-slate-500">(${x.jp})</span></div>
+            <div class="text-slate-600 mt-0.5">${x.en} • ${x.tl}</div>
+          </div>
+          <button onclick="speakJapanese('${x.jp}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 active:scale-95">🔊</button>
+        </div>`).join("");
+    }
+
+    async function submitQuizResult() {
+      if (submitted) return;
+      const btn = $("btn-send-result"), status = $("send-status-label"), errBox = $("send-error-msg");
+      btn.disabled = true; status.textContent = "Sending..."; errBox.classList.add("hidden");
+
+      const total = quizQuestions.length, payload = { mode: quizMode, score, total, percent: Math.round((score / total) * 100), created_at: new Date().toISOString() };
+      try {
+        const local = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+        localStorage.setItem("n5_study_logs", JSON.stringify([payload, ...local].slice(0, 50)));
+      } catch (_) {}
+
+      try {
+        const client = await getClient();
+        if (!client) throw new Error("Supabase client not initialized.");
+        const { error } = await client.from("study_logs").insert([payload]).select();
+        if (error) throw new Error(error.message);
+
+        submitted = true;
+        setBadge(true, "☁️ Cloud Ready");
+        status.textContent = "Sent to Cloud ✓";
+        status.className = "text-[11px] font-semibold text-emerald-600";
+        btn.innerHTML = "<span>✅</span> Result Shared!";
+        btn.classList.add("opacity-60");
+        toast("Progress saved to cloud!", "🎉");
+      } catch (e) {
+        submitted = false; btn.disabled = false;
+        btn.innerHTML = "<span>🔁</span> Retry Send to Cloud";
+        status.textContent = "Cloud Sync Failed";
+        status.className = "text-[11px] font-semibold text-rose-600";
+        errBox.textContent = `Sync error (saved locally): ${e.message}`;
+        errBox.classList.remove("hidden");
+        toast("Cloud sync failed. Tap Retry!", "⚠️", "bg-rose-600");
+      }
+    }
+
+    async function loadProgressLogs() {
+      const list = $("progress-list"), note = $("progress-source-note");
+      list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Loading logs...</p>';
+      let logs = [], errMsg = null;
+
+      try {
+        const client = await getClient();
+        if (!client) throw new Error("Client unavailable");
+        const { data, error } = await client.from("study_logs").select("*").order("created_at", { ascending: false }).limit(30);
+        if (error) throw new Error(error.message);
+        logs = data || [];
+        note.textContent = `Synced with Supabase (${logs.length} cloud logs)`;
+      } catch (e) {
+        errMsg = e.message;
+        logs = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+        note.textContent = `Showing local backup (${errMsg})`;
+      }
+
+      $("stat-total").textContent = logs.length;
+      $("stat-quiz").textContent = logs.filter(l => l.mode === "quick").length;
+      $("stat-test").textContent = logs.filter(l => l.mode !== "quick").length;
+
+      if (!logs.length) {
+        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${errMsg ? "Error: " + errMsg : "No study logs yet!"}</p>`;
+        return;
+      }
+      list.innerHTML = logs.map(l => {
+        const d = new Date(l.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        const [txt, cls] = l.mode === "all" ? [`🏆 ${l.total}Q All`, "bg-indigo-100 text-indigo-700"] : l.mode === "test" ? ["🏅 20Q Test", "bg-emerald-100 text-emerald-700"] : ["⚡ 5Q Quiz", "bg-amber-100 text-amber-700"];
+        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+          <div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cls}">${txt}</span><div class="text-[11px] text-slate-400 mt-1">${d}</div></div>
+          <div class="text-right"><div class="text-sm font-extrabold text-slate-800">${l.score} / ${l.total}</div><div class="text-xs font-semibold text-indigo-600">${l.percent}%</div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderGojuon() {
+      const grid = $("gojuon-grid");
+      GOJUON_ROWS.forEach(entry => {
+        if (!entry) { grid.appendChild(document.createElement("div")); return; }
+        const [char, romaji, tip] = entry.split("|");
+        const b = document.createElement("button");
+        b.className = "py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 active:scale-95 transition flex flex-col items-center";
+        b.innerHTML = `<span class="text-lg font-bold jp-font text-slate-800">${char}</span><span class="text-[10px] font-medium text-slate-500">${romaji}</span>`;
+        b.onclick = () => {
+          selectedChar = { char, romaji, tip };
+          $("chart-selected-char").textContent = char;
+          $("chart-selected-romaji").textContent = romaji;
+          $("chart-selected-tip").textContent = tip;
+          speakJapanese(char);
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      $(`tab-${name}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.className = "nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium");
+      $(`nav-${name}`).className = "nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold";
+      if (name === "progress") loadProgressLogs();
+    }
+
+    function toast(msg, icon = "✨", bg = "bg-emerald-600") {
+      $("toast-msg").textContent = msg; $("toast-icon").textContent = icon;
+      $("toast-inner").className = `${bg} text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap`;
+      $("toast").classList.remove("hidden");
+      setTimeout(() => $("toast").classList.add("hidden"), 2500);
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      renderGojuon();
+      refreshCategoryFilter();
+      startNewQuiz();
+      const updated = await syncPhrases();
+      if (updated && !answered && qIdx === 0 && score === 0) startNewQuiz();
+    });
+  </script>
+</body>
+</html>
