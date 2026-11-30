@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Nihongo N5 Starter - Greetings & Shopping</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS SDK CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Best-effort no-cache meta directives for HTML document -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Nihongo N5 Starter - Daily Phrases</title>
   <!-- Google Fonts for clean Japanese text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,15 +22,50 @@
       font-family: "Noto Sans JP", sans-serif;
     }
   </style>
+  <script>
+    // =========================================================================
+    // CACHE BYPASS: Unregister stale Service Workers & load CDN scripts with unique query
+    // =========================================================================
+    const APP_BUILD_ID = "20261130-cloud-phrases-" + Date.now();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        registrations.forEach((reg) => reg.unregister());
+      }).catch(() => {});
+    }
+
+    if ("caches" in window) {
+      caches.keys().then((names) => {
+        names.forEach((name) => caches.delete(name));
+      }).catch(() => {});
+    }
+
+    function loadScriptNoCache(src) {
+      return new Promise((resolve) => {
+        const s = document.createElement("script");
+        const sep = src.includes("?") ? "&" : "?";
+        s.src = `${src}${sep}_cb=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        s.async = false;
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+
+    const CDN_READY_PROMISE = Promise.all([
+      loadScriptNoCache("https://cdn.tailwindcss.com"),
+      loadScriptNoCache("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2")
+    ]);
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col select-none">
 
   <!-- =====================================================================
-       CONFIGURATION: Replace these two values with your Supabase credentials
+       CONFIGURATION: Supabase Credentials
        ===================================================================== -->
   <script>
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const SUPABASE_URL = "https://lrwzfmlmhhwcrkaxpzgj.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxyd3pmbWxtaGh3Y3JrYXhwemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODU3NTQsImV4cCI6MjExMTI2MTc1NH0.Ms3MUsiAwEdVS0zlFIeYcelyLT40fNosiSKr6SfjLl8";
   </script>
 
   <!-- Top Header -->
@@ -40,7 +75,7 @@
         <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5">
           <span>🇯🇵</span> Nihongo N5 Starter
         </h1>
-        <p class="text-xs text-blue-100">Kaya mo 'yan! Daily Greetings & Shopping</p>
+        <p id="header-subtitle" class="text-xs text-blue-100">Kaya mo 'yan! Daily Phrases</p>
       </div>
       <div id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/20 font-medium">
         Checking sync...
@@ -60,17 +95,20 @@
     </div>
 
     <!-- =====================================================================
-         TAB 1 (MAIN): N5 QUIZ & ACHIEVEMENT TEST (Positive Greetings & Shopping)
+         TAB 1 (MAIN): N5 QUIZ & ACHIEVEMENT TEST
          ===================================================================== -->
     <section id="tab-quiz" class="tab-content space-y-4">
 
-      <!-- Mode Switcher: Quick 5-Q Quiz vs 20-Q Achievement Test -->
-      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100 grid grid-cols-2 gap-1.5">
-        <button id="mode-btn-quick" onclick="switchQuizMode('quick')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition">
-          ⚡ Quick Quiz (5Q)
+      <!-- Mode Switcher: 5Q / 20Q / All -->
+      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-100 grid grid-cols-3 gap-1">
+        <button id="mode-btn-quick" onclick="switchQuizMode('quick')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition">
+          ⚡ Quick (5Q)
         </button>
-        <button id="mode-btn-test" onclick="switchQuizMode('test')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
-          🏅 Achievement Test (20Q)
+        <button id="mode-btn-test" onclick="switchQuizMode('test')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">
+          🏅 Test (20Q)
+        </button>
+        <button id="mode-btn-all" onclick="switchQuizMode('all')" class="py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition">
+          🏆 All (100Q)
         </button>
       </div>
 
@@ -88,10 +126,10 @@
           <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%;"></div>
         </div>
 
-        <!-- Prompt Box (Short Romaji Primary + Kana + Scene Illustration) -->
+        <!-- Prompt Box -->
         <div class="text-center py-4 px-3 bg-slate-50 rounded-2xl border border-slate-100 mb-4">
           <span id="quiz-situation-tag" class="inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">
-            👋 Meeting People
+            👋 Greetings
           </span>
           <div id="quiz-question-romaji" class="text-2xl font-extrabold text-indigo-700 leading-snug mb-0.5">
             ohayou
@@ -100,7 +138,7 @@
             おはよう
           </div>
 
-          <!-- Scene Illustration Container (Below Japanese Phrase) -->
+          <!-- Scene Illustration Container -->
           <div id="quiz-illustration" class="w-40 h-28 mx-auto mb-3 rounded-2xl overflow-hidden shadow-xs border border-slate-200/80 bg-white flex items-center justify-center">
           </div>
 
@@ -142,7 +180,7 @@
             <span class="text-xs font-bold text-slate-700">📤 Share Result to Progress Log</span>
             <span id="send-status-label" class="text-[11px] font-semibold text-amber-600">Ready to send</span>
           </div>
-          <p id="send-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+          <p id="send-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5 break-all"></p>
           <button id="btn-send-result" onclick="submitQuizResult()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5">
             <span>📤</span> Send Result
           </button>
@@ -155,13 +193,13 @@
         </div>
 
         <button onclick="startNewQuiz()" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-sm shadow-sm transition">
-          🔄 Play Again
+          🔄 Play Again (Shuffle)
         </button>
       </div>
     </section>
 
     <!-- =====================================================================
-         TAB 2: PROGRESS (Cloud History & Supporter View + Clear Button)
+         TAB 2: PROGRESS (Cloud History & Supporter View)
          ===================================================================== -->
     <section id="tab-progress" class="tab-content hidden space-y-4">
       <div class="grid grid-cols-3 gap-2.5">
@@ -180,19 +218,14 @@
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-3 gap-2">
+        <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-base font-bold text-slate-800">Study History</h2>
-            <p class="text-xs text-slate-500">Ang galing! Every step counts.</p>
+            <p id="progress-source-note" class="text-xs text-slate-500">Ang galing! Every step counts.</p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
-              ↻ Refresh
-            </button>
-            <button onclick="clearProgressLogs()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
-              🗑️ Clear
-            </button>
-          </div>
+          <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg active:scale-95 transition">
+            ↻ Refresh
+          </button>
         </div>
 
         <div id="progress-list" class="space-y-2.5">
@@ -239,7 +272,7 @@
 
   </main>
 
-  <!-- Bottom Navigation Bar (3 Tabs: N5 Quiz main, Progress, Appendix) -->
+  <!-- Bottom Navigation Bar -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 pb-safe">
     <div class="max-w-md mx-auto grid grid-cols-3 h-16">
       <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold">
@@ -259,7 +292,7 @@
 
   <script>
     // =========================================================================
-    // 1. SCENE ILLUSTRATIONS (Inline Vector SVG Art)
+    // 1. SCENE ILLUSTRATIONS (Inline Vector SVG Art - 24 Themes)
     // =========================================================================
     const SCENE_ILLUSTRATIONS = {
       morning: `
@@ -441,34 +474,60 @@
           <circle cx="80" cy="56" r="34" fill="#DBEAFE"/>
           <path d="M74 52 V34 C74 29 82 29 82 35 V48 H96 C101 48 103 53 101 58 L97 74 C96 78 92 80 88 80 H70 V52 Z" fill="#2563EB"/>
           <rect x="58" y="52" width="10" height="28" rx="3" fill="#1D4ED8"/>
+        </svg>`,
+      menu: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FFFBEB"/>
+          <rect x="44" y="18" width="72" height="76" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+          <line x1="80" y1="18" x2="80" y2="94" stroke="#FDE68A" stroke-width="2"/>
+          <rect x="52" y="30" width="20" height="5" rx="2" fill="#F59E0B"/>
+          <rect x="52" y="42" width="20" height="4" rx="2" fill="#CBD5E1"/>
+          <rect x="52" y="52" width="20" height="4" rx="2" fill="#CBD5E1"/>
+          <rect x="88" y="30" width="20" height="16" rx="3" fill="#FCA5A5"/>
+          <rect x="88" y="52" width="20" height="4" rx="2" fill="#CBD5E1"/>
+        </svg>`,
+      place: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#F0FDF4"/>
+          <path d="M80 20 C62 20 50 33 50 49 C50 68 80 94 80 94 C80 94 110 68 110 49 C110 33 98 20 80 20 Z" fill="#EF4444"/>
+          <circle cx="80" cy="48" r="11" fill="#FFFFFF"/>
+        </svg>`,
+      train: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#E0E7FF"/>
+          <rect x="46" y="20" width="68" height="62" rx="12" fill="#4F46E5"/>
+          <rect x="54" y="30" width="52" height="24" rx="5" fill="#E0F2FE"/>
+          <circle cx="60" cy="68" r="5" fill="#FDE047"/>
+          <circle cx="100" cy="68" r="5" fill="#FDE047"/>
+          <line x1="40" y1="92" x2="120" y2="92" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+      clock: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#F8FAFC"/>
+          <circle cx="80" cy="56" r="34" fill="#FFFFFF" stroke="#3B82F6" stroke-width="4"/>
+          <line x1="80" y1="56" x2="80" y2="34" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="80" y1="56" x2="96" y2="56" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="80" cy="56" r="3" fill="#1E293B"/>
+        </svg>`,
+      heart: `
+        <svg viewBox="0 0 160 112" class="w-full h-full">
+          <rect width="160" height="112" fill="#FFF1F2"/>
+          <path d="M80 86 C80 86 42 62 42 39 C42 26 53 18 64 18 C72 18 78 23 80 28 C82 23 88 18 96 18 C107 18 118 26 118 39 C118 62 80 86 80 86 Z" fill="#F43F5E"/>
         </svg>`
     };
 
     // =========================================================================
-    // 2. DATA: Positive Greetings & Shopping Phrases in Short Romaji (20 Items)
+    // 2. DATA: Minimal Offline Fallback Phrases (Main bank loads from Supabase)
     // =========================================================================
-    const SHORT_PHRASE_BANK = [
-      { tag: "👋 Meeting People", art: "morning", romaji: "ohayou", jp: "おはよう", en: "Good morning", tl: "Magandang umaga" },
-      { tag: "👋 Meeting People", art: "afternoon", romaji: "konnichiwa", jp: "こんにちは", en: "Hello / Good afternoon", tl: "Magandang tanghali / Kumusta" },
-      { tag: "👋 Meeting People", art: "evening", romaji: "konbanwa", jp: "こんばんは", en: "Good evening", tl: "Magandang gabi" },
-      { tag: "👋 Meeting People", art: "genki_ask", romaji: "genki desu ka?", jp: "げんきですか？", en: "How are you?", tl: "Kumusta ka?" },
-      { tag: "👋 Meeting People", art: "genki_fine", romaji: "genki desu!", jp: "げんきです！", en: "I'm doing great!", tl: "Mabuti naman ako!" },
-      { tag: "💬 Casual Chat", art: "chat_phone", romaji: "ima nani shiteru no?", jp: "いま なにしてるの？", en: "What are you doing now?", tl: "Anong ginagawa mo ngayon?" },
-      { tag: "👋 Meeting People", art: "reunion", romaji: "hisashiburi!", jp: "ひさしぶり！", en: "Long time no see!", tl: "Matagal tayong hindi nagkita!" },
-      { tag: "👋 Meeting People", art: "first_meet", romaji: "hajimemashite", jp: "はじめまして", en: "Nice to meet you", tl: "Ikinagagalak kitang makilala" },
-      { tag: "👋 Meeting People", art: "see_you", romaji: "mata ne!", jp: "またね！", en: "See you again!", tl: "Kitakits ulit!" },
-      { tag: "🌙 Good Night", art: "night", romaji: "oyasumi!", jp: "おやすみ！", en: "Good night!", tl: "Magandang gabi!" },
-      { tag: "🛍️ Shopping", art: "price", romaji: "ikura desu ka?", jp: "いくらですか？", en: "How much is this?", tl: "Magkano ito?" },
-      { tag: "🛍️ Shopping", art: "point_item", romaji: "kore onegaishimasu", jp: "これ おねがいします", en: "This one, please", tl: "Ito po, pakisuyo" },
-      { tag: "🛍️ Shopping", art: "point_item", romaji: "kore kudasai", jp: "これ ください", en: "I'll take this, please", tl: "Kukunin ko po ito" },
-      { tag: "🛍️ Shopping", art: "water", romaji: "mizu kudasai", jp: "みず ください", en: "Water, please", tl: "Tubig po, pakisuyo" },
-      { tag: "🛍️ Shopping", art: "card_pay", romaji: "kaado de ii desu ka?", jp: "カードで いいですか？", en: "Can I pay by card?", tl: "Pwede bang card ang bayad?" },
-      { tag: "🛍️ Shopping", art: "bag", romaji: "fukuro onegaishimasu", jp: "ふくろ おねがいします", en: "A shopping bag, please", tl: "Supot / bag po, pakisuyo" },
+    const FALLBACK_PHRASE_BANK = [
+      { tag: "👋 Greetings", art: "morning", romaji: "ohayou", jp: "おはよう", en: "Good morning", tl: "Magandang umaga" },
       { tag: "✨ Gratitude & Praise", art: "thanks", romaji: "arigatou!", jp: "ありがとう！", en: "Thank you!", tl: "Salamat!" },
-      { tag: "✨ Gratitude & Praise", art: "delicious", romaji: "oishii!", jp: "おいしい！", en: "Delicious / Yummy!", tl: "Masarap!" },
-      { tag: "✨ Gratitude & Praise", art: "cute", romaji: "kawaii!", jp: "かわいい！", en: "Cute / Pretty!", tl: "Ang cute / ganda!" },
-      { tag: "✨ Gratitude & Praise", art: "thumbs_up", romaji: "ii ne!", jp: "いいね！", en: "Nice! / Sounds good!", tl: "Ang galing! / Ayos 'yan!" }
+      { tag: "🗺️ Getting Around", art: "place", romaji: "sumimasen", jp: "すみません", en: "Excuse me / I'm sorry", tl: "Makikiraan po / Pasensya na po" },
+      { tag: "🍽️ Dining", art: "water", romaji: "mizu kudasai", jp: "みず ください", en: "Water, please", tl: "Tubig po, pakisuyo" },
+      { tag: "🛍️ Shopping", art: "price", romaji: "ikura desu ka?", jp: "いくらですか？", en: "How much is this?", tl: "Magkano ito?" }
     ];
+
+    let phraseBank = [...FALLBACK_PHRASE_BANK];
 
     // =========================================================================
     // 3. DATA (APPENDIX): 46 Basic Hiragana (Gojuon) & Pronunciation Tips
@@ -524,159 +583,187 @@
       null,
       null,
       { char: "を", romaji: "wo (o)", tip: "Pronounced 'o'. Used only as a grammar particle." },
-      { char: "ん", romaji: "n", tip: "Nasal 'n' sound at the end of a syllable." },
-      null, null, null, null
+      { char: "ん", romaji: "n", tip: "Nasal 'n' sound at the end of a syllable." }
     ];
 
     // =========================================================================
-    // 4. SUPABASE & LOCAL STORAGE SYNC LAYER (No Auth Required)
+    // 4. STATE & SUPABASE CLIENT
     // =========================================================================
     let supabaseClient = null;
-    const isSupabaseConfigured =
-      SUPABASE_URL &&
-      SUPABASE_URL !== "YOUR_SUPABASE_URL" &&
-      SUPABASE_ANON_KEY &&
-      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY";
+    let supabaseInitPromise = null;
+    let quizMode = 'quick'; // 'quick' (5), 'test' (20), 'all' (All phrases)
+    let quizQuestions = [];
+    let currentQuestionIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let quizHistory = [];
+    let selectedChartItem = HIRAGANA_LIST[0];
+    let resultSubmitted = false;
 
-    if (isSupabaseConfigured && window.supabase) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    }
-
-    function updateSyncBadge() {
-      const badge = document.getElementById("sync-badge");
-      if (supabaseClient) {
-        badge.textContent = "☁️ Cloud Sync ON";
-        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-400/25 text-white font-semibold";
+    function setSyncBadge(state, text) {
+      const badge = document.getElementById('sync-badge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (state === 'ready') {
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/30 text-white font-medium";
+      } else if (state === 'error') {
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-rose-500/40 text-white font-medium";
       } else {
-        badge.textContent = "📱 Local Demo Mode";
-        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-amber-400/25 text-white font-medium";
+        badge.className = "text-[11px] px-2.5 py-1 rounded-full bg-white/20 text-white font-medium";
       }
     }
 
-    async function saveStudyLog(activityType, detail, score = null) {
-      const entry = {
-        activity_type: activityType,
-        detail: detail,
-        score: score,
-        created_at: new Date().toISOString()
-      };
+    function updatePhraseCountUI() {
+      const count = phraseBank.length;
+      const subtitle = document.getElementById('header-subtitle');
+      const allBtn = document.getElementById('mode-btn-all');
+      if (subtitle) {
+        subtitle.textContent = `Kaya mo 'yan! ${count} Daily Phrases`;
+      }
+      if (allBtn) {
+        allBtn.textContent = `🏆 All (${count}Q)`;
+      }
+    }
 
-      if (supabaseClient) {
-        const { error } = await supabaseClient
-          .from("study_logs")
-          .insert([{ activity_type: activityType, detail: detail, score: score }]);
+    async function initSupabase() {
+      if (supabaseInitPromise) return supabaseInitPromise;
+
+      supabaseInitPromise = (async () => {
+        setSyncBadge('checking', 'Connecting...');
+        try {
+          const results = await CDN_READY_PROMISE;
+          const supabaseScriptLoaded = Array.isArray(results) ? results[1] : true;
+
+          if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+            setSyncBadge('error', '⚠️ No Credentials');
+            return null;
+          }
+          if (!supabaseScriptLoaded || !window.supabase || typeof window.supabase.createClient !== 'function') {
+            setSyncBadge('error', '⚠️ SDK Load Failed');
+            return null;
+          }
+
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          setSyncBadge('ready', '☁️ Cloud Ready');
+          return supabaseClient;
+        } catch (e) {
+          console.error('[Supabase Init Error]', e);
+          setSyncBadge('error', '⚠️ Init Error');
+          return null;
+        }
+      })();
+
+      return supabaseInitPromise;
+    }
+
+    async function ensureSupabaseClient() {
+      if (supabaseClient) return supabaseClient;
+      return await initSupabase();
+    }
+
+    function loadCachedPhrases() {
+      try {
+        const cached = JSON.parse(localStorage.getItem('n5_phrases_cache') || '[]');
+        if (Array.isArray(cached) && cached.length >= 5) {
+          phraseBank = cached;
+        }
+      } catch (_) {}
+      updatePhraseCountUI();
+    }
+
+    async function loadPhrasesFromCloud() {
+      try {
+        const client = await ensureSupabaseClient();
+        if (!client) return false;
+
+        const { data, error } = await client
+          .from('phrases')
+          .select('tag, art, romaji, jp, en, tl')
+          .eq('is_active', true)
+          .order('id', { ascending: true });
+
         if (error) {
-          throw new Error(error.message || "Failed to send to cloud database.");
+          console.warn('[Phrases Select Error]', error);
+          return false;
         }
-        return "cloud";
-      }
 
-      const existing = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
-      existing.unshift(entry);
-      localStorage.setItem("n5_study_logs", JSON.stringify(existing.slice(0, 100)));
-      return "local";
-    }
-
-    async function fetchStudyLogs() {
-      if (supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient
-            .from("study_logs")
-            .select("*")
-            .order("created_at", { ascending: false })
-            .limit(50);
-          if (error) throw error;
-          return data || [];
-        } catch (err) {
-          console.error("Supabase fetch failed, reading localStorage:", err);
+        if (Array.isArray(data) && data.length >= 5) {
+          phraseBank = data;
+          try {
+            localStorage.setItem('n5_phrases_cache', JSON.stringify(data));
+          } catch (_) {}
+          updatePhraseCountUI();
+          return true;
         }
+        return false;
+      } catch (e) {
+        console.warn('[Phrases Load Error]', e);
+        return false;
       }
-      return JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
-    }
-
-    async function clearProgressLogs() {
-      const ok = window.confirm("Are you sure you want to delete all study history?\n(すべての学習履歴を削除しますか？)");
-      if (!ok) return;
-
-      if (supabaseClient) {
-        try {
-          const { error } = await supabaseClient
-            .from("study_logs")
-            .delete()
-            .gt("id", 0);
-          if (error) throw error;
-          showToast("Cloud history cleared!", "🗑️");
-          await loadProgressLogs();
-          return;
-        } catch (err) {
-          console.error("Supabase delete failed:", err);
-          showToast("Delete failed. Check Supabase delete policy.", "⚠️");
-          return;
-        }
-      }
-
-      localStorage.removeItem("n5_study_logs");
-      showToast("Local history cleared!", "🗑️");
-      await loadProgressLogs();
     }
 
     // =========================================================================
-    // 5. SPEECH SYNTHESIS & TOAST
+    // 5. SPEECH SYNTHESIS + SAFE WEB AUDIO FALLBACK
     // =========================================================================
+    function playFallbackChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.18);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.19);
+        });
+      } catch (_) {}
+    }
+
     function speakJapanese(text) {
-      if (!("speechSynthesis" in window)) {
-        showToast("Speech not supported on this browser", "⚠️");
+      if (!('speechSynthesis' in window)) {
+        playFallbackChime();
         return;
       }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "ja-JP";
-      utter.rate = 0.9;
-      window.speechSynthesis.speak(utter);
-    }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.9;
 
-    function showToast(message, icon = "✨") {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-msg").textContent = message;
-      document.getElementById("toast-icon").textContent = icon;
-      toast.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-      }, 2400);
-    }
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ja'));
+        if (jaVoice) utter.voice = jaVoice;
 
-    // =========================================================================
-    // 6. NAVIGATION TABS (N5 Quiz main, Progress, Appendix)
-    // =========================================================================
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.remove("text-blue-600", "font-bold");
-        btn.classList.add("text-slate-500", "font-medium");
-      });
-      const activeNav = document.getElementById(`nav-${tabName}`);
-      activeNav.classList.remove("text-slate-500", "font-medium");
-      activeNav.classList.add("text-blue-600", "font-bold");
-
-      if (tabName === "progress") {
-        loadProgressLogs();
+        utter.onerror = () => playFallbackChime();
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        playFallbackChime();
       }
     }
 
-    // =========================================================================
-    // 7. TAB 1 (MAIN): GREETINGS & SHOPPING ROMAJI QUIZ WITH ILLUSTRATIONS
-    // =========================================================================
-    let quizMode = "quick"; // 'quick' (5Q) or 'test' (20Q Achievement Test)
-    let quizQuestions = [];
-    let quizIndex = 0;
-    let quizScore = 0;
-    let quizHistory = [];
-    let quizAnswered = false;
-    let resultSent = false;
+    function speakQuizWord() {
+      const q = quizQuestions[currentQuestionIdx];
+      if (q) speakJapanese(q.jp);
+    }
 
+    function speakSelectedChartChar() {
+      if (selectedChartItem) speakJapanese(selectedChartItem.char);
+    }
+
+    // =========================================================================
+    // 6. QUIZ ENGINE (100% Fisher-Yates Random Shuffle)
+    // =========================================================================
     function shuffleArray(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -688,372 +775,379 @@
 
     function switchQuizMode(mode) {
       quizMode = mode;
-      const btnQuick = document.getElementById("mode-btn-quick");
-      const btnTest = document.getElementById("mode-btn-test");
-
-      if (mode === "quick") {
-        btnQuick.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition";
-        btnTest.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition";
-      } else {
-        btnTest.className = "py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs transition";
-        btnQuick.className = "py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition";
-      }
+      const modes = ['quick', 'test', 'all'];
+      modes.forEach(m => {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        if (m === mode) {
+          btn.className = "py-2.5 px-2 rounded-xl text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition";
+        } else {
+          btn.className = "py-2.5 px-2 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-50 transition";
+        }
+      });
       startNewQuiz();
     }
 
-    function buildShortPhraseQuestions(count) {
-      const orderedPool =
-        count <= 5
-          ? [...SHORT_PHRASE_BANK.slice(0, 6), ...shuffleArray(SHORT_PHRASE_BANK.slice(6))]
-          : shuffleArray(SHORT_PHRASE_BANK);
-
-      const picked = shuffleArray(orderedPool.slice(0, Math.max(count, 8))).slice(0, count);
-
-      return picked.map(target => {
-        const distractors = shuffleArray(
-          SHORT_PHRASE_BANK.filter(item => item.romaji !== target.romaji)
-        ).slice(0, 3);
-
-        const options = shuffleArray([target, ...distractors]).map(item => ({
-          label: item.en,
-          sublabel: item.tl,
-          isTarget: item.romaji === target.romaji
-        }));
-
-        return {
-          situationTag: target.tag,
-          artKey: target.art,
-          romajiText: target.romaji,
-          jpText: target.jp,
-          speakText: target.jp,
-          answerSummary: `"${target.romaji}" = ${target.en} / ${target.tl}`,
-          options
-        };
-      });
-    }
-
     function startNewQuiz() {
-      const questionCount = quizMode === "quick" ? 5 : 20;
-      quizQuestions = buildShortPhraseQuestions(questionCount);
-      quizIndex = 0;
+      const count = quizMode === 'quick' ? 5 : (quizMode === 'test' ? 20 : phraseBank.length);
+      quizQuestions = shuffleArray(phraseBank).slice(0, Math.min(count, phraseBank.length));
+      currentQuestionIdx = 0;
       quizScore = 0;
       quizHistory = [];
-      resultSent = false;
+      resultSubmitted = false;
 
-      document.getElementById("quiz-result-card").classList.add("hidden");
-      document.getElementById("quiz-active-card").classList.remove("hidden");
+      document.getElementById('quiz-active-card').classList.remove('hidden');
+      document.getElementById('quiz-result-card').classList.add('hidden');
       renderQuizQuestion();
     }
 
     function renderQuizQuestion() {
       quizAnswered = false;
       const total = quizQuestions.length;
-      const q = quizQuestions[quizIndex];
+      const q = quizQuestions[currentQuestionIdx];
 
-      document.getElementById("quiz-progress-text").textContent =
-        quizMode === "test"
-          ? `Achievement Test ${quizIndex + 1} / ${total}`
-          : `Question ${quizIndex + 1} / ${total}`;
-      document.getElementById("quiz-score-live").textContent = `Score: ${quizScore}`;
-      document.getElementById("quiz-progress-bar").style.width = `${((quizIndex + 1) / total) * 100}%`;
+      document.getElementById('quiz-progress-text').textContent = `Question ${currentQuestionIdx + 1} / ${total}`;
+      document.getElementById('quiz-score-live').textContent = `Score: ${quizScore}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQuestionIdx + 1) / total) * 100}%`;
 
-      document.getElementById("quiz-situation-tag").textContent = q.situationTag;
-      document.getElementById("quiz-question-romaji").textContent = q.romajiText;
-      document.getElementById("quiz-question-jp").textContent = q.jpText;
-      document.getElementById("quiz-illustration").innerHTML =
-        SCENE_ILLUSTRATIONS[q.artKey] || SCENE_ILLUSTRATIONS.morning;
-      document.getElementById("quiz-feedback").classList.add("hidden");
+      document.getElementById('quiz-situation-tag').textContent = q.tag;
+      document.getElementById('quiz-question-romaji').textContent = q.romaji;
+      document.getElementById('quiz-question-jp').textContent = q.jp;
+      document.getElementById('quiz-illustration').innerHTML = SCENE_ILLUSTRATIONS[q.art] || SCENE_ILLUSTRATIONS.thumbs_up;
 
-      const optionsDiv = document.getElementById("quiz-options");
-      optionsDiv.innerHTML = "";
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.id = `quiz-opt-${idx}`;
-        btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] transition flex items-center justify-between";
+      const distractors = shuffleArray(phraseBank.filter(item => item.romaji !== q.romaji)).slice(0, 3);
+      const choices = shuffleArray([q, ...distractors]);
+
+      const optionsDiv = document.getElementById('quiz-options');
+      optionsDiv.innerHTML = '';
+
+      choices.forEach(choice => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] transition flex flex-col gap-0.5";
         btn.innerHTML = `
-          <div>
-            <div class="font-bold text-slate-800 text-sm">${opt.label}</div>
-            <div class="text-xs text-slate-500">${opt.sublabel}</div>
-          </div>
-          <span class="text-xs font-bold text-slate-300">選択</span>
+          <span class="text-sm font-bold text-slate-800">${choice.en}</span>
+          <span class="text-xs text-slate-500">${choice.tl}</span>
         `;
-        btn.onclick = () => selectQuizOption(idx);
+        btn.onclick = () => handleQuizAnswer(btn, choice, q);
         optionsDiv.appendChild(btn);
       });
 
-      if (!document.getElementById("tab-quiz").classList.contains("hidden")) {
-        speakJapanese(q.speakText);
-      }
+      const fb = document.getElementById('quiz-feedback');
+      fb.classList.add('hidden');
     }
 
-    function speakQuizWord() {
-      const q = quizQuestions[quizIndex];
-      if (q) speakJapanese(q.speakText);
-    }
-
-    function selectQuizOption(selectedIdx) {
+    function handleQuizAnswer(selectedBtn, chosen, correct) {
       if (quizAnswered) return;
       quizAnswered = true;
 
-      const q = quizQuestions[quizIndex];
-      const chosen = q.options[selectedIdx];
-      const isCorrect = chosen.isTarget;
-
+      const isCorrect = chosen.romaji === correct.romaji;
       if (isCorrect) quizScore++;
-      document.getElementById("quiz-score-live").textContent = `Score: ${quizScore}`;
 
       quizHistory.push({
-        romajiText: q.romajiText,
-        answerSummary: q.answerSummary,
+        romaji: correct.romaji,
+        jp: correct.jp,
+        en: correct.en,
+        tl: correct.tl,
         isCorrect
       });
 
-      q.options.forEach((opt, idx) => {
-        const btn = document.getElementById(`quiz-opt-${idx}`);
-        btn.disabled = true;
-        if (opt.isTarget) {
-          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between";
-        } else if (idx === selectedIdx && !isCorrect) {
-          btn.className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 flex items-center justify-between";
+      document.getElementById('quiz-score-live').textContent = `Score: ${quizScore}`;
+
+      const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const btnEn = b.querySelector('span').textContent;
+        if (btnEn === correct.en) {
+          b.className = "w-full text-left p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 flex flex-col gap-0.5";
+        } else if (b === selectedBtn && !isCorrect) {
+          b.className = "w-full text-left p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 flex flex-col gap-0.5";
         } else {
-          btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 opacity-60 flex items-center justify-between";
+          b.className = "w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 opacity-60 flex flex-col gap-0.5";
         }
       });
 
-      const fb = document.getElementById("quiz-feedback");
-      const fbTitle = document.getElementById("quiz-feedback-title");
-      const fbDetail = document.getElementById("quiz-feedback-detail");
-      fb.classList.remove("hidden");
+      const fb = document.getElementById('quiz-feedback');
+      const fbTitle = document.getElementById('quiz-feedback-title');
+      const fbDetail = document.getElementById('quiz-feedback-detail');
 
+      fb.classList.remove('hidden');
       if (isCorrect) {
-        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-emerald-50 text-emerald-900 border border-emerald-200";
-        fbTitle.textContent = "✨ Tama! Magaling!";
+        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900";
+        fbTitle.textContent = "✅ Tama! Correct!";
       } else {
-        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-amber-50 text-amber-900 border border-amber-200";
-        fbTitle.textContent = "💡 Kaya mo 'yan! Keep going!";
+        fb.className = "mt-4 p-3.5 rounded-xl text-sm bg-rose-50 border border-rose-200 text-rose-900";
+        fbTitle.textContent = "❌ Oops! Keep going!";
       }
-      fbDetail.textContent = q.answerSummary;
+      fbDetail.textContent = `${correct.romaji} (${correct.jp}) = "${correct.en}" / "${correct.tl}"`;
+      speakJapanese(correct.jp);
     }
 
     function nextQuizQuestion() {
-      quizIndex++;
-      if (quizIndex < quizQuestions.length) {
+      currentQuestionIdx++;
+      if (currentQuestionIdx < quizQuestions.length) {
         renderQuizQuestion();
       } else {
-        showQuizResult();
+        showQuizResults();
       }
     }
 
-    function showQuizResult() {
+    function showQuizResults() {
+      document.getElementById('quiz-active-card').classList.add('hidden');
+      document.getElementById('quiz-result-card').classList.remove('hidden');
+
       const total = quizQuestions.length;
-      const percent = Math.round((quizScore / total) * 100);
-      const passed = percent >= 70;
+      const pct = Math.round((quizScore / total) * 100);
 
-      document.getElementById("quiz-active-card").classList.add("hidden");
-      document.getElementById("quiz-result-card").classList.remove("hidden");
+      document.getElementById('quiz-final-score').textContent = `${quizScore} / ${total}`;
+      document.getElementById('quiz-final-percent').textContent = `${pct}%`;
+      document.getElementById('quiz-result-badge').textContent =
+        quizMode === 'quick' ? '⚡ Quick Quiz (5Q)' :
+        quizMode === 'test' ? '🏅 Achievement Test (20Q)' :
+        `🏆 Full ${total}Q Challenge`;
 
-      document.getElementById("quiz-final-score").textContent = `${quizScore} / ${total}`;
-      document.getElementById("quiz-final-percent").textContent = `${percent}%`;
-
-      const badge = document.getElementById("quiz-result-badge");
-      const emoji = document.getElementById("quiz-result-emoji");
-      const headline = document.getElementById("quiz-result-headline");
-
-      if (quizMode === "test") {
-        badge.textContent = passed ? "🏅 Achievement Unlocked: N5 Starter Pass!" : "📈 N5 Starter Achievement Test";
-        if (percent === 100) {
-          emoji.textContent = "👑";
-          headline.textContent = "Napakagaling! 100% Mastery!";
-        } else if (passed) {
-          emoji.textContent = "🏅";
-          headline.textContent = "Magaling! You passed (70%+ target)!";
-        } else {
-          emoji.textContent = "💪";
-          headline.textContent = "Kaya mo 'yan! Review and try again!";
-        }
+      if (pct >= 80) {
+        document.getElementById('quiz-result-emoji').textContent = "🎉";
+        document.getElementById('quiz-result-headline').textContent = "Magaling! Amazing job!";
+      } else if (pct >= 50) {
+        document.getElementById('quiz-result-emoji').textContent = "👏";
+        document.getElementById('quiz-result-headline').textContent = "Good effort! Kaya mo 'yan!";
       } else {
-        badge.textContent = "⚡ Quick Quiz Complete";
-        if (quizScore === total) {
-          emoji.textContent = "🏆";
-          headline.textContent = "Magaling! Perfect 5/5!";
-        } else if (quizScore >= 3) {
-          emoji.textContent = "🎉";
-          headline.textContent = "Ang galing! Great effort!";
-        } else {
-          emoji.textContent = "💪";
-          headline.textContent = "Kaya mo 'yan! Practice makes perfect!";
-        }
+        document.getElementById('quiz-result-emoji').textContent = "💪";
+        document.getElementById('quiz-result-headline').textContent = "Nice practice! Try again!";
       }
 
-      resetSendButtonUI("Ready to send", "text-amber-600", "📤 Send Result", false);
-      document.getElementById("send-error-msg").classList.add("hidden");
+      const btnSend = document.getElementById('btn-send-result');
+      const statusLabel = document.getElementById('send-status-label');
+      const errMsg = document.getElementById('send-error-msg');
+      btnSend.disabled = false;
+      btnSend.classList.remove('opacity-50', 'opacity-60');
+      btnSend.innerHTML = '<span>📤</span> Send Result';
+      statusLabel.textContent = "Ready to send";
+      statusLabel.className = "text-[11px] font-semibold text-amber-600";
+      errMsg.classList.add('hidden');
+      errMsg.textContent = '';
 
-      const reviewList = document.getElementById("quiz-review-list");
-      reviewList.innerHTML = "";
+      const reviewList = document.getElementById('quiz-review-list');
+      reviewList.innerHTML = '';
       quizHistory.forEach(item => {
-        const row = document.createElement("div");
-        row.className = `p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
-          item.isCorrect ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"
-        }`;
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="font-bold text-indigo-800 text-sm">${item.romajiText}</div>
-            <div class="text-xs text-slate-600 truncate">${item.answerSummary}</div>
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-xl border text-xs flex items-center justify-between ${item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}`;
+        div.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-800">${item.isCorrect ? '✅' : '❌'} ${item.romaji} <span class="jp-font font-normal text-slate-500">(${item.jp})</span></div>
+            <div class="text-slate-600 mt-0.5">${item.en} • ${item.tl}</div>
           </div>
-          <span class="text-base shrink-0">${item.isCorrect ? "✅" : "❌"}</span>
+          <button onclick="speakJapanese('${item.jp}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 active:scale-95">🔊</button>
         `;
-        reviewList.appendChild(row);
+        reviewList.appendChild(div);
       });
     }
 
-    function resetSendButtonUI(statusText, statusColorClass, btnLabel, disabled) {
-      const statusEl = document.getElementById("send-status-label");
-      statusEl.textContent = statusText;
-      statusEl.className = `text-[11px] font-semibold ${statusColorClass}`;
-
-      const btn = document.getElementById("btn-send-result");
-      btn.disabled = disabled;
-      btn.innerHTML = btnLabel;
-      if (disabled) {
-        btn.className = "w-full py-3 rounded-xl bg-slate-300 text-slate-600 font-bold text-sm flex items-center justify-center gap-1.5 cursor-not-allowed";
-      } else {
-        btn.className = "w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-1.5";
-      }
+    // =========================================================================
+    // 7. SUPABASE CLOUD LOGGING & PROGRESS TAB
+    // =========================================================================
+    function saveLocalBackup(payload) {
+      try {
+        const localLogs = JSON.parse(localStorage.getItem('n5_study_logs') || '[]');
+        const deduped = localLogs.filter(
+          item => !(item.created_at === payload.created_at && item.mode === payload.mode && item.score === payload.score)
+        );
+        deduped.unshift(payload);
+        localStorage.setItem('n5_study_logs', JSON.stringify(deduped.slice(0, 50)));
+      } catch (_) {}
     }
 
     async function submitQuizResult() {
-      if (resultSent) return;
+      if (resultSubmitted) return;
+      const btnSend = document.getElementById('btn-send-result');
+      const statusLabel = document.getElementById('send-status-label');
+      const errMsg = document.getElementById('send-error-msg');
+
+      btnSend.disabled = true;
+      statusLabel.textContent = "Sending to Cloud...";
+      statusLabel.className = "text-[11px] font-semibold text-indigo-600";
+      errMsg.classList.add('hidden');
+      errMsg.textContent = '';
 
       const total = quizQuestions.length;
-      const percent = Math.round((quizScore / total) * 100);
-      const errBox = document.getElementById("send-error-msg");
-      errBox.classList.add("hidden");
+      const pct = Math.round((quizScore / total) * 100);
+      const payload = {
+        mode: quizMode,
+        score: quizScore,
+        total: total,
+        percent: pct,
+        created_at: new Date().toISOString()
+      };
 
-      resetSendButtonUI("Sending...", "text-blue-600", "⏳ Sending...", true);
-
-      const activityType = quizMode === "test" ? "achievement_test" : "quiz";
-      const detail =
-        quizMode === "test"
-          ? `Greetings & Shopping Test (${quizScore}/${total}, ${percent}%)`
-          : `Greetings & Shopping Quiz (${quizScore}/${total})`;
+      saveLocalBackup(payload);
 
       try {
-        const mode = await saveStudyLog(activityType, detail, quizScore);
-        resultSent = true;
-        const label = mode === "cloud" ? "✅ Sent to Cloud!" : "✅ Saved (Local Demo)";
-        resetSendButtonUI(label, "text-emerald-600", "✅ Result Sent!", true);
-        showToast("Result sent! Magaling!", "🎉");
-      } catch (err) {
-        errBox.textContent = `Could not send result: ${err.message || "Network error"}. Tap Retry below.`;
-        errBox.classList.remove("hidden");
-        resetSendButtonUI("Failed to send", "text-rose-600", "🔁 Retry Sending Result", false);
-        showToast("Send failed. Tap Retry!", "⚠️");
-      }
-    }
+        const client = await ensureSupabaseClient();
+        if (!client) {
+          throw new Error("Supabase client could not be initialized. Check URL/Key or CDN access.");
+        }
 
-    // =========================================================================
-    // 8. TAB 2: PROGRESS LOGS (Cloud Sync Viewer)
-    // =========================================================================
-    function formatTimestamp(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleString("en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+        const { error } = await client
+          .from('study_logs')
+          .insert([payload])
+          .select();
+
+        if (error) {
+          throw new Error(error.message || JSON.stringify(error));
+        }
+
+        resultSubmitted = true;
+        setSyncBadge('ready', '☁️ Cloud Ready');
+        statusLabel.textContent = "Sent to Cloud ✓";
+        statusLabel.className = "text-[11px] font-semibold text-emerald-600";
+        btnSend.innerHTML = '<span>✅</span> Result Shared!';
+        btnSend.classList.add('opacity-60');
+        showToast("Progress saved to cloud!", "🎉");
+      } catch (err) {
+        console.error('[Supabase Insert Error]', err);
+        resultSubmitted = false;
+        btnSend.disabled = false;
+        btnSend.classList.remove('opacity-60');
+        btnSend.innerHTML = '<span>🔁</span> Retry Send to Cloud';
+        statusLabel.textContent = "Cloud Sync Failed";
+        statusLabel.className = "text-[11px] font-semibold text-rose-600";
+        errMsg.textContent = `Cloud sync error (saved locally as backup): ${err.message || err}`;
+        errMsg.classList.remove('hidden');
+        showToast("Cloud sync failed. Tap Retry!", "⚠️", "bg-rose-600");
+      }
     }
 
     async function loadProgressLogs() {
-      const listEl = document.getElementById("progress-list");
-      listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Syncing logs...</p>`;
+      const listEl = document.getElementById('progress-list');
+      const noteEl = document.getElementById('progress-source-note');
+      listEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Loading logs...</p>';
 
-      const logs = await fetchStudyLogs();
+      let logs = [];
+      let cloudError = null;
 
-      const quizCount = logs.filter(l => l.activity_type === "quiz").length;
-      const testCount = logs.filter(l => l.activity_type === "achievement_test").length;
+      try {
+        const client = await ensureSupabaseClient();
+        if (!client) {
+          throw new Error("Supabase client not available.");
+        }
 
-      document.getElementById("stat-total").textContent = logs.length;
-      document.getElementById("stat-quiz").textContent = quizCount;
-      document.getElementById("stat-test").textContent = testCount;
+        const { data, error } = await client
+          .from('study_logs')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30);
+
+        if (error) {
+          throw new Error(error.message || JSON.stringify(error));
+        }
+
+        logs = Array.isArray(data) ? data : [];
+        setSyncBadge('ready', '☁️ Cloud Ready');
+        noteEl.textContent = `Synced with Supabase (${logs.length} cloud logs)`;
+      } catch (e) {
+        console.error('[Supabase Select Error]', e);
+        cloudError = e.message || String(e);
+        logs = JSON.parse(localStorage.getItem('n5_study_logs') || '[]');
+        noteEl.textContent = `Showing local backup (${cloudError})`;
+      }
+
+      document.getElementById('stat-total').textContent = logs.length;
+      document.getElementById('stat-quiz').textContent = logs.filter(l => l.mode === 'quick').length;
+      document.getElementById('stat-test').textContent = logs.filter(l => l.mode === 'test' || l.mode === 'all').length;
 
       if (logs.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 text-slate-400">
-            <p class="text-2xl mb-1">🌱</p>
-            <p class="text-xs font-medium">No records yet. Try Quick Quiz or Achievement Test!</p>
-          </div>
-        `;
+        listEl.innerHTML = cloudError
+          ? `<p class="text-xs text-rose-500 text-center py-6">Could not load cloud logs: ${cloudError}</p>`
+          : '<p class="text-xs text-slate-400 text-center py-6">No study logs yet. Finish a quiz and tap "Send Result"!</p>';
         return;
       }
 
-      listEl.innerHTML = "";
+      listEl.innerHTML = '';
       logs.forEach(log => {
-        const isTest = log.activity_type === "achievement_test";
-        const icon = isTest ? "🏅" : "🎯";
-        const badge = isTest
-          ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">Test: ${log.score}/20</span>`
-          : `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Quiz: ${log.score}/5</span>`;
-
-        const row = document.createElement("div");
-        row.className = "p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2";
+        const dateStr = new Date(log.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const badgeText = log.mode === 'all' ? `🏆 ${log.total}Q All` : (log.mode === 'test' ? '🏅 20Q Test' : '⚡ 5Q Quiz');
+        const badgeClass = log.mode === 'all' ? 'bg-indigo-100 text-indigo-700' : (log.mode === 'test' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700');
+        const row = document.createElement('div');
+        row.className = "p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between";
         row.innerHTML = `
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span>${icon}</span>
-              <span class="text-sm font-bold text-slate-800 truncate">${log.detail}</span>
-            </div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${formatTimestamp(log.created_at)}</div>
+          <div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">
+              ${badgeText}
+            </span>
+            <div class="text-[11px] text-slate-400 mt-1">${dateStr}</div>
           </div>
-          <div class="shrink-0">${badge}</div>
+          <div class="text-right">
+            <div class="text-sm font-extrabold text-slate-800">${log.score} / ${log.total}</div>
+            <div class="text-xs font-semibold text-indigo-600">${log.percent}%</div>
+          </div>
         `;
         listEl.appendChild(row);
       });
     }
 
     // =========================================================================
-    // 9. TAB 3 (APPENDIX): GOJUON CHART & PRONUNCIATION
+    // 8. APPENDIX (GOJUON CHART) & NAVIGATION
     // =========================================================================
-    let selectedChartItem = HIRAGANA_LIST[0];
-
-    function initGojuonChart() {
-      const grid = document.getElementById("gojuon-grid");
-      grid.innerHTML = "";
+    function renderGojuonGrid() {
+      const grid = document.getElementById('gojuon-grid');
+      grid.innerHTML = '';
       HIRAGANA_LIST.forEach(item => {
         if (!item) {
-          const empty = document.createElement("div");
-          empty.className = "h-14";
+          const empty = document.createElement('div');
           grid.appendChild(empty);
           return;
         }
-        const cell = document.createElement("button");
-        cell.className = "h-14 rounded-xl bg-slate-50 hover:bg-indigo-50 active:scale-95 border border-slate-200/80 flex flex-col items-center justify-center transition";
-        cell.innerHTML = `
-          <span class="text-xl font-bold jp-font text-slate-800 leading-none">${item.char}</span>
-          <span class="text-[11px] font-medium text-indigo-600 mt-1">${item.romaji}</span>
+        const tile = document.createElement('button');
+        tile.className = "py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 active:scale-95 transition flex flex-col items-center";
+        tile.innerHTML = `
+          <span class="text-lg font-bold jp-font text-slate-800">${item.char}</span>
+          <span class="text-[10px] font-medium text-slate-500">${item.romaji}</span>
         `;
-        cell.onclick = () => {
+        tile.onclick = () => {
           selectedChartItem = item;
-          document.getElementById("chart-selected-char").textContent = item.char;
-          document.getElementById("chart-selected-romaji").textContent = item.romaji;
-          document.getElementById("chart-selected-tip").textContent = item.tip;
+          document.getElementById('chart-selected-char').textContent = item.char;
+          document.getElementById('chart-selected-romaji').textContent = item.romaji;
+          document.getElementById('chart-selected-tip').textContent = item.tip;
           speakJapanese(item.char);
         };
-        grid.appendChild(cell);
+        grid.appendChild(tile);
       });
     }
 
-    function speakSelectedChartChar() {
-      if (selectedChartItem) speakJapanese(selectedChartItem.char);
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-blue-600', 'font-bold');
+        btn.classList.add('text-slate-500', 'font-medium');
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-slate-500', 'font-medium');
+      activeNav.classList.add('text-blue-600', 'font-bold');
+
+      if (tabName === 'progress') loadProgressLogs();
     }
 
-    // =========================================================================
-    // 10. INITIALIZE APP
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      updateSyncBadge();
-      initGojuonChart();
+    function showToast(msg, icon = "✨", bgClass = "bg-emerald-600") {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      inner.className = `${bgClass} text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadCachedPhrases();
+      renderGojuonGrid();
       startNewQuiz();
+
+      const updated = await loadPhrasesFromCloud();
+      if (updated && !quizAnswered && currentQuestionIdx === 0 && quizScore === 0) {
+        startNewQuiz();
+      }
     });
   </script>
 </body>
