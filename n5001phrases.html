@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>にほんご N5 - Filipino Edition</title>
+<style>
+:root {
+  --main:#e85b68;
+  --dark:#263449;
+  --bg:#f7f8fc;
+  --line:#e5e8ef;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--dark);
+  font-family:"Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+}
+header{
+  background:linear-gradient(135deg,#e85b68,#f49b83);
+  color:white;text-align:center;padding:38px 16px;
+}
+header h1{font-size:30px;margin:0 0 8px}
+header p{margin:5px;font-size:14px}
+.container{max-width:1050px;margin:25px auto;padding:0 16px}
+.tools{
+  display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;
+}
+input,select,button{
+  padding:12px;border:1px solid var(--line);
+  border-radius:9px;font-size:14px;
+}
+input{flex:1;min-width:180px}
+button{background:var(--main);color:white;border:0;cursor:pointer}
+button:hover{opacity:.85}
+.section-title{
+  font-size:21px;margin:30px 0 14px;
+  border-left:5px solid var(--main);padding-left:12px;
+}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:13px;
+}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:12px;padding:17px;break-inside:avoid;
+}
+.jp{font-size:25px;font-weight:bold;margin:8px 0;color:#263449}
+.romaji{color:#e85b68;font-size:14px;margin-bottom:12px}
+.translation{font-size:13px;line-height:1.7;margin-top:5px}
+.translation b{color:#68758a}
+.number{font-size:11px;color:#9aa3b2}
+.tip{
+  background:#fff4e8;padding:16px;border-radius:10px;
+  line-height:1.8;margin:15px 0;
+}
+footer{text-align:center;color:#8a93a3;padding:30px;font-size:12px}
+@media(max-width:600px){
+ header h1{font-size:24px}
+ .grid{grid-template-columns:1fr}
+}
+@media print{
+ body{background:white}
+ header{background:#e85b68!important;color:white!important;
+ -webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .tools,.no-print{display:none!important}
+ .container{max-width:none;margin:0;padding:8px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .card{border:1px solid #ccc;padding:10px}
+ .jp{font-size:19px}
+ .section-title{font-size:18px;break-after:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌸 にほんご N5</h1>
+<p>Japanese for Filipino Beginners</p>
+<p>日本語・Romaji・English・Filipino</p>
+</header>
+
+<div class="container">
+
+<div class="tip">
+<strong>📚 この教材について</strong><br>
+日本語を初めて勉強するフィリピン人のための会話教材です。<br>
+日本語を読んで、ローマ字で発音を練習し、英語とタガログ語で意味を確認しましょう。
+</div>
+
+<div class="tools no-print">
+<input id="search" placeholder="🔍 Search Japanese / Romaji / Filipino..." oninput="render()">
+<select id="category" onchange="render()">
+<option value="">All Categories</option>
+</select>
+<button onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+
+<p id="count"></p>
+<div id="content"></div>
+
+</div>
+
+<footer>
+Nihongo N5 – Filipino Edition | Beginner Japanese Learning Material
+</footer>
+
+<script>
+const data = [
+["Greetings","おはよう","ohayou","Good morning","Magandang umaga"],
+["Greetings","おはようございます","ohayou gozaimasu","Good morning (polite)","Magandang umaga po"],
+["Greetings","こんにちは","konnichiwa","Hello / Good afternoon","Magandang tanghali / Kumusta"],
+["Greetings","こんばんは","konbanwa","Good evening","Magandang gabi"],
+["Good Night","おやすみ！","oyasumi!","Good night!","Magandang gabi / Tulog na!"],
+["Good Night","おやすみなさい","oyasuminasai","Good night (polite)","Magandang gabi po"],
+["Greetings","げんきですか？","genki desu ka?","How are you?","Kumusta ka?"],
+["Greetings","げんきです！","genki desu!","I'm doing great!","Mabuti naman ako!"],
+["Greetings","ひさしぶり！","hisashiburi!","Long time no see!","Matagal tayong hindi nagkita!"],
+["Greetings","はじめまして","hajimemashite","Nice to meet you","Ikinagagalak kitang makilala"],
+["Greetings","よろしく おねがいします","yoroshiku onegaishimasu","Pleased to meet you / Best regards","Ikinagagalak kitang makilala po"],
+["Greetings","またね！","mata ne!","See you again!","Kitakits ulit!"],
+["Greetings","また あした！","mata ashita!","See you tomorrow!","Kitakits bukas!"],
+["Greetings","じゃね！ / バイバイ！","ja ne! / bai bai!","Bye-bye! / See ya!","Paalam! / Bye!"],
+["Greetings","おなまえは なんですか？","onamae wa nan desu ka?","What is your name?","Ano po ang pangalan mo?"],
+["Daily Routine","いってきます","ittekimasu","I'm heading out!","Aalis na ako!"],
+["Daily Routine","いってらっしゃい","itterasshai","Have a good day / Take care","Ingat sa pag-alis!"],
+["Daily Routine","ただいま！","tadaima!","I'm home / I'm back!","Nandito na ako!"],
+["Daily Routine","おかえり！","okaeri!","Welcome back!","Maligayang pagbabalik!"],
+["Daily Routine","きを つけてね","ki o tsukete ne","Take care of yourself","Mag-ingat ka"],
+["Daily Routine","がんばって！","ganbatte!","Good luck / You can do it!","Kaya mo 'yan!"],
+["Daily Routine","おつかれさまです","otsukaresama desu","Good work today / Thank you for your hard work","Salamat sa pagsisikap mo ngayong araw"],
+["Daily Routine","ねむいです","nemui desu","I'm sleepy","Inaantok na ako"],
+["Daily Routine","つかれました","tsukaremashita","I'm tired","Pagod na ako"],
+["Daily Routine","おきましたか？","okimashita ka?","Are you awake?","Gising ka na ba?"],
+["Shopping","いくらですか？","ikura desu ka?","How much is this?","Magkano ito?"],
+["Shopping","これ おねがいします","kore onegaishimasu","This one, please","Ito po, pakisuyo"],
+["Shopping","これ ください","kore kudasai","I'll take this, please","Kukunin ko po ito"],
+["Shopping","それは なんですか？","sore wa nan desu ka?","What is that?","Ano po iyon?"],
+["Shopping","あれを みせてください","are o misete kudasai","Please show me that one over there","Patingin po noong isa roon"],
+["Shopping","カードで いいですか？","kaado de ii desu ka?","Can I pay by card?","Pwede bang card ang bayad?"],
+["Shopping","げんきんで おねがいします","genkin de onegaishimasu","By cash, please","Cash po ang ibabayad ko"],
+["Shopping","ふくろ おねがいします","fukuro onegaishimasu","A shopping bag, please","Supot / bag po, pakisuyo"],
+["Shopping","ふくろは だいじょうぶです","fukuro wa daijoubu desu","No bag needed, thank you","Hindi na po kailangan ng bag"],
+["Shopping","レシート ください","reshiito kudasai","Receipt, please","Resibo po, pakisuyo"],
+["Shopping","ちょっと みています","chotto mite imasu","I'm just looking","Tumitingin-tingin lang po"],
+["Shopping","やすいですね！","yasui desu ne!","It's cheap / affordable!","Ang mura naman!"],
+["Shopping","ちょっと たかいです","chotto takai desu","It's a little expensive","Medyo mahal po"],
+["Shopping","ほかの いろは ありますか？","hoka no iro wa arimasu ka?","Do you have other colors?","May ibang kulay po ba?"],
+["Shopping","しちゃく しても いいですか？","shichaku shite mo ii desu ka?","Can I try this on?","Pwede ko bang isukat ito?"],
+["Shopping","あたためますか？","atatamemasu ka?","Would you like it heated up?","Ipapainit po ba natin?"],
+["Dining","みず ください","mizu kudasai","Water, please","Tubig po, pakisuyo"],
+["Dining","メニュー おねがいします","menyuu onegaishimasu","Menu, please","Menu po, pakisuyo"],
+["Dining","おすすめは なんですか？","osusume wa nan desu ka?","What do you recommend?","Ano po ang masarap / specialty ninyo?"],
+["Dining","いただきます","itadakimasu","Thank you for the meal (before eating)","Kain na tayo / Salamat sa pagkain"],
+["Dining","ごちそうさまでした","gochisousama deshita","Thank you for the delicious meal (after eating)","Salamat po sa masarap na pagkain"],
+["Dining","おいしい！","oishii!","Delicious / Yummy!","Masarap!"],
+["Dining","おなか すいた！","onaka suita!","I'm hungry!","Gutom na ako!"],
+["Dining","のど かわいた","nodo kawaita","I'm thirsty","Uhaw na ako"],
+["Dining","おかいけい おねがいします","okaikei onegaishimasu","Check / Bill, please","Bill out na po"],
+["Dining","おなか いっぱいです","onaka ippai desu","I'm full!","Busog na ako!"],
+["Dining","ふたりです","futari desu","Table for two, please","Dalawa po kami"],
+["Dining","ちゅうもん おねがいします","chuumon onegaishimasu","I'd like to order, please","O-order na po kami"],
+["Dining","からいですか？","karai desu ka?","Is it spicy?","Maanghang po ba ito?"],
+["Dining","あまいですね！","amai desu ne!","It's sweet!","Matamis!"],
+["Dining","コーヒー ひとつ ください","koohii hitotsu kudasai","One coffee, please","Isang kape po, pakisuyo"],
+["Dining","おはし ください","ohashi kudasai","Chopsticks, please","Chopsticks po, pakisuyo"],
+["Getting Around","すみません","sumimasen","Excuse me / I'm sorry","Makikiraan po / Pasensya na po"],
+["Getting Around","トイレは どこですか？","toire wa doko desu ka?","Where is the restroom?","Saan po ang CR / banyo?"],
+["Getting Around","えきは どこですか？","eki wa doko desu ka?","Where is the train station?","Saan po ang estasyon ng tren?"],
+["Getting Around","ここは どこですか？","koko wa doko desu ka?","Where am I / What place is this?","Nasaan na po tayo?"],
+["Getting Around","いま なんじですか？","ima nanji desu ka?","What time is it now?","Anong oras na ngayon?"],
+["Getting Around","ちょっと まってください","chotto matte kudasai","Please wait a moment","Sandali lang po"],
+["Getting Around","たすけて ください","tasukete kudasai","Please help me","Tulungan mo po ako"],
+["Getting Around","この でんしゃは しんじゅくに いきますか？","kono densha wa shinjuku ni ikimasu ka?","Does this train go to Shinjuku?","Papunta po ba sa Shinjuku ang tren na ito?"],
+["Getting Around","まっすぐ いってください","massugu itte kudasai","Please go straight ahead","Dumiretso lang po kayo"],
+["Getting Around","みぎに まがってください","migi ni magatte kudasai","Please turn right","Lumiko po kayo sa kanan"],
+["Getting Around","ひだりに まがってください","hidari ni magatte kudasai","Please turn left","Lumiko po kayo sa kaliwa"],
+["Getting Around","とおいですか？","tooi desu ka?","Is it far?","Malayo po ba?"],
+["Getting Around","ちかいですよ！","chikai desu yo!","It's close / nearby!","Malapit lang po!"],
+["Getting Around","Wi-Fiは ありますか？","wi-fi wa arimasu ka?","Do you have Wi-Fi?","May Wi-Fi po ba dito?"],
+["Getting Around","しゃしんを とっても いいですか？","shashin o totte mo ii desu ka?","May I take a photo?","Pwede po bang mag-picture?"],
+["Gratitude & Praise","ありがとう！","arigatou!","Thank you!","Salamat!"],
+["Gratitude & Praise","ありがとうございます","arigatou gozaimasu","Thank you very much","Maraming salamat po"],
+["Gratitude & Praise","どういたしまして","douitashimashite","You're welcome","Walang anuman"],
+["Gratitude & Praise","だいじょうぶです！","daijoubu desu!","It's okay / I'm fine!","Okay lang / Ayos lang!"],
+["Casual Chat","いま なにしてるの？","ima nani shiteru no?","What are you doing now?","Anong ginagawa mo ngayon?"],
+["Gratitude & Praise","かわいい！","kawaii!","Cute / Pretty!","Ang cute / ganda!"],
+["Gratitude & Praise","いいね！","ii ne!","Nice! / Sounds good!","Ang galing! / Ayos 'yan!"],
+["Gratitude & Praise","すごい！","sugoi!","Amazing / Awesome!","Ang galing / Grabe!"],
+["Gratitude & Praise","たのしい！","tanoshii!","Fun / Enjoyable!","Masaya!"],
+["Gratitude & Praise","だいすき！","daisuki!","I love it / I really like you!","Gusto ko ito / Mahal kita!"],
+["Casual Chat","はい、そうです","hai, sou desu","Yes, that's right","Opo, tama po"],
+["Casual Chat","いいえ、ちがいます","iie, chigaimasu","No, that's not right / different","Hindi po, iba po"],
+["Casual Chat","わかりました！","wakarimashita!","I understand / Got it!","Naintindihan ko na!"],
+["Casual Chat","わかりません","wakarimasen","I don't understand","Hindi ko po maintindihan"],
+["Casual Chat","もう いちど おねがいします","mou ichido onegaishimasu","One more time, please","Isa pa po ulit, pakisuyo"],
+["Casual Chat","ゆっくり はなしてください","yukkuri hanashite kudasai","Please speak slowly","Pakibagalan po ang pagsasalita"],
+["Gratitude & Praise","ごめんなさい","gomen nasai","I'm sorry","Pasensya na / Sorry"],
+["Gratitude & Praise","うれしい！","ureshii!","I'm happy / glad!","Masaya ako!"],
+["Weather","いい てんきですね！","ii tenki desu ne!","Nice weather today, isn't it!","Ang ganda ng panahon ngayon!"],
+["Weather","あついですね！","atsui desu ne!","It's hot today!","Ang init ngayon!"],
+["Weather","さむいですね！","samui desu ne!","It's cold today!","Ang lamig ngayon!"],
+["Weather","すずしいですね","suzushii desu ne","It's cool and refreshing","Presko ang hangin"],
+["Weather","あたたかいですね","atatakai desu ne","It's warm","Mainit-init / Maaliwalas"],
+["Weather","あめが ふっています","ame ga futte imasu","It's raining","Umuulan ngayon"],
+["Weather","ゆきが ふっています","yuki ga futte imasu","It's snowing","Umuulan ng niyebe / snow"],
+["Seasons","さくらが きれいです！","sakura ga kirei desu!","The cherry blossoms are beautiful!","Ang ganda ng cherry blossoms!"],
+["Sightseeing","ふじさんが みえます！","fujisan ga miemasu!","I can see Mt. Fuji!","Kita ang Mt. Fuji!"],
+["Gratitude & Praise","とても きれいです！","totemo kirei desu!","It's very beautiful / clean!","Napakaganda!"]
+];
+
+const categoryNames = [...new Set(data.map(x=>x[0]))];
+const select = document.getElementById("category");
+categoryNames.forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c;o.textContent=c;select.appendChild(o);
+});
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("category").value;
+ const filtered=data.map((x,i)=>({...{x,i}})).filter(({x})=>
+   (!cat||x[0]===cat) && x.slice(1).join(" ").toLowerCase().includes(q)
+ );
+ document.getElementById("count").textContent=
+   `Showing ${filtered.length} / ${data.length} phrases`;
+ const groups={};
+ filtered.forEach(item=>{
+   const c=item.x[0];
+   if(!groups[c])groups[c]=[];
+   groups[c].push(item);
+ });
+ document.getElementById("content").innerHTML=
+   Object.entries(groups).map(([category,items])=>`
+    <section>
+     <h2 class="section-title">${category}</h2>
+     <div class="grid">
+      ${items.map(({x,i})=>`
+       <article class="card">
+        <div class="number">PHRASE ${i+1}</div>
+        <div class="jp">${x[1]}</div>
+        <div class="romaji">${x[2]}</div>
+        <div class="translation"><b>🇬🇧 English:</b> ${x[3]}</div>
+        <div class="translation"><b>🇵🇭 Filipino:</b> ${x[4]}</div>
+       </article>
+      `).join("")}
+     </div>
+    </section>
+   `).join("");
+}
+render();
+</script>
+</body>
+</html>
