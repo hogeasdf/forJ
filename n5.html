@@ -29,8 +29,8 @@
        CONFIGURATION: Replace these two values with your Supabase credentials
        ===================================================================== -->
   <script>
-    const SUPABASE_URL = "https://lrwzfmlmhhwcrkaxpzgj.supabase.co/rest/v1/";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxyd3pmbWxtaGh3Y3JrYXhwemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODU3NTQsImV4cCI6MjExMTI2MTc1NH0.Ms3MUsiAwEdVS0zlFIeYcelyLT40fNosiSKr6SfjLl8";
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
   </script>
 
   <!-- Top Header -->
@@ -102,7 +102,6 @@
 
           <!-- Scene Illustration Container (Below Japanese Phrase) -->
           <div id="quiz-illustration" class="w-40 h-28 mx-auto mb-3 rounded-2xl overflow-hidden shadow-xs border border-slate-200/80 bg-white flex items-center justify-center">
-            <!-- Populated by JS SVG -->
           </div>
 
           <button onclick="speakQuizWord()" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-white px-3.5 py-1.5 rounded-full border border-blue-100 shadow-xs active:scale-95">
@@ -162,7 +161,7 @@
     </section>
 
     <!-- =====================================================================
-         TAB 2: PROGRESS (Cloud History & Supporter View)
+         TAB 2: PROGRESS (Cloud History & Supporter View + Clear Button)
          ===================================================================== -->
     <section id="tab-progress" class="tab-content hidden space-y-4">
       <div class="grid grid-cols-3 gap-2.5">
@@ -181,14 +180,19 @@
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-3 gap-2">
           <div>
             <h2 class="text-base font-bold text-slate-800">Study History</h2>
             <p class="text-xs text-slate-500">Ang galing! Every step counts.</p>
           </div>
-          <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg active:scale-95 transition">
-            ↻ Refresh
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
+              ↻ Refresh
+            </button>
+            <button onclick="clearProgressLogs()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg active:scale-95 transition">
+              🗑️ Clear
+            </button>
+          </div>
         </div>
 
         <div id="progress-list" class="space-y-2.5">
@@ -255,7 +259,7 @@
 
   <script>
     // =========================================================================
-    // 1. SCENE ILLUSTRATIONS (Inline Vector SVG Art - Always Loads Offline/Online)
+    // 1. SCENE ILLUSTRATIONS (Inline Vector SVG Art)
     // =========================================================================
     const SCENE_ILLUSTRATIONS = {
       morning: `
@@ -444,7 +448,6 @@
     // 2. DATA: Positive Greetings & Shopping Phrases in Short Romaji (20 Items)
     // =========================================================================
     const SHORT_PHRASE_BANK = [
-      // Meeting & Friendly Greetings
       { tag: "👋 Meeting People", art: "morning", romaji: "ohayou", jp: "おはよう", en: "Good morning", tl: "Magandang umaga" },
       { tag: "👋 Meeting People", art: "afternoon", romaji: "konnichiwa", jp: "こんにちは", en: "Hello / Good afternoon", tl: "Magandang tanghali / Kumusta" },
       { tag: "👋 Meeting People", art: "evening", romaji: "konbanwa", jp: "こんばんは", en: "Good evening", tl: "Magandang gabi" },
@@ -455,8 +458,6 @@
       { tag: "👋 Meeting People", art: "first_meet", romaji: "hajimemashite", jp: "はじめまして", en: "Nice to meet you", tl: "Ikinagagalak kitang makilala" },
       { tag: "👋 Meeting People", art: "see_you", romaji: "mata ne!", jp: "またね！", en: "See you again!", tl: "Kitakits ulit!" },
       { tag: "🌙 Good Night", art: "night", romaji: "oyasumi!", jp: "おやすみ！", en: "Good night!", tl: "Magandang gabi!" },
-
-      // Shopping & Ordering
       { tag: "🛍️ Shopping", art: "price", romaji: "ikura desu ka?", jp: "いくらですか？", en: "How much is this?", tl: "Magkano ito?" },
       { tag: "🛍️ Shopping", art: "point_item", romaji: "kore onegaishimasu", jp: "これ おねがいします", en: "This one, please", tl: "Ito po, pakisuyo" },
       { tag: "🛍️ Shopping", art: "point_item", romaji: "kore kudasai", jp: "これ ください", en: "I'll take this, please", tl: "Kukunin ko po ito" },
@@ -591,6 +592,32 @@
         }
       }
       return JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+    }
+
+    async function clearProgressLogs() {
+      const ok = window.confirm("Are you sure you want to delete all study history?\n(すべての学習履歴を削除しますか？)");
+      if (!ok) return;
+
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from("study_logs")
+            .delete()
+            .gt("id", 0);
+          if (error) throw error;
+          showToast("Cloud history cleared!", "🗑️");
+          await loadProgressLogs();
+          return;
+        } catch (err) {
+          console.error("Supabase delete failed:", err);
+          showToast("Delete failed. Check Supabase delete policy.", "⚠️");
+          return;
+        }
+      }
+
+      localStorage.removeItem("n5_study_logs");
+      showToast("Local history cleared!", "🗑️");
+      await loadProgressLogs();
     }
 
     // =========================================================================
