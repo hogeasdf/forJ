@@ -1,0 +1,5 @@
+ffmpeg -i aaaaa.webm
+  -vf "scale=640:-2" -r 15 \
+  -c:v libx264 -crf 28 -preset fast -pix_fmt yuv420p \
+  -movflags +faststart \
+  -c:a aac -b:a 64k aaaaa.mp4
