@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pampanga ➔ Japan JLPT Starter Hub (Built-in Dev Self-Diagnostics v17)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .jp { font-family: "Noto Sans JP", sans-serif; }
+    .hidden { display: none !important; }
+    .chk-item input:checked + .chk-box {
+      background-color: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+    .chk-item input:checked ~ .chk-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    body.lang-en .tl { display: none !important; }
+    body.lang-tl .en { display: none !important; }
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.22s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .pop-in { animation: none; }
+      * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24 lang-both">
+
+  <!-- Sticky Header -->
+  <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white px-4 py-3 shadow-md sticky top-0 z-30">
+    <div class="max-w-md mx-auto space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-base">🇵🇭✈️🇯🇵</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Pampanga ➔ Japan Kit</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/30 text-emerald-100 px-2 py-0.5 rounded-full">Safe DOM v8</span>
+          </div>
+          <h1 class="text-sm font-extrabold tracking-tight mt-0.5 leading-snug">
+            <span class="en block">JLPT N5/N4 Hub &amp; Motivation Quest</span>
+            <span class="tl block text-blue-100 font-bold text-[11px]">Sentro ng Pag-aaral sa JLPT at Buhay sa Japan</span>
+          </h1>
+        </div>
+        <div class="bg-amber-400 text-slate-900 px-2.5 py-1 rounded-xl text-center shadow-xs shrink-0">
+          <div class="text-xs font-black leading-none" id="hdr-streak">🔥 0</div>
+          <div class="text-[9px] font-extrabold uppercase tracking-tighter mt-0.5">
+            <span class="en">Day Streak</span>
+            <span class="tl">Araw</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kit Portal Links (Existing files untouched) -->
+      <nav aria-label="Kit Shortcuts" class="grid grid-cols-3 gap-1.5 text-[10px] font-extrabold">
+        <a href="https://hogeasdf.github.io/forJ/n5v3.html" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 border border-white/25 py-1.5 px-2 rounded-lg text-center truncate transition">
+          📘 N5 200 App ↗
+        </a>
+        <a href="https://hogeasdf.github.io/forJ/n4v1.html" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 border border-white/25 py-1.5 px-2 rounded-lg text-center truncate transition">
+          📗 N4 App ↗
+        </a>
+        <a href="https://hogeasdf.github.io/forJ/howto_n5.html" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 border border-white/25 py-1.5 px-2 rounded-lg text-center truncate transition">
+          🗺️ Original Guide ↗
+        </a>
+      </nav>
+
+      <!-- Language Toggle -->
+      <div class="bg-black/15 p-1 rounded-xl grid grid-cols-3 gap-1 text-[11px] font-bold" role="group" aria-label="Language Switcher">
+        <button type="button" data-lang="both" id="lbtn-both" class="lang-btn py-1 px-2 rounded-lg transition">🌐 EN + TL</button>
+        <button type="button" data-lang="en" id="lbtn-en" class="lang-btn py-1 px-2 rounded-lg transition">🇺🇸 English</button>
+        <button type="button" data-lang="tl" id="lbtn-tl" class="lang-btn py-1 px-2 rounded-lg transition">🇵🇭 Tagalog</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 space-y-4">
+
+    <!-- TAB 1: DAILY QUEST & LISTENING -->
+    <section id="sec-quest" class="tab-sec space-y-4">
+      <div class="bg-gradient-to-br from-indigo-900 via-blue-900 to-sky-800 text-white rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/20 text-amber-200 px-2 py-0.5 rounded-full">
+              <span class="en">✈️ Road to Japan Map</span>
+              <span class="tl">✈️ Mapa Patungong Japan</span>
+            </span>
+            <h2 class="text-sm font-extrabold mt-1">
+              <span class="en">Pampanga ➔ Manila ➔ Japan</span>
+              <span class="tl">Mula Pampanga Hanggang Japan</span>
+            </h2>
+          </div>
+          <div class="text-right">
+            <div class="text-base font-black text-amber-300" id="xp-display">0 XP</div>
+            <div class="text-[10px] text-sky-200" id="rank-display">Rank: Dau Starter</div>
+            <div class="text-[9px] text-amber-200/90" id="next-rank-hint">Next: 50 XP</div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between text-[10px] font-bold text-sky-100">
+            <span>🏠 Dau / Clark</span>
+            <span>📝 Manila JLPT</span>
+            <span>🗻 Japan!</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900/50 rounded-full overflow-hidden p-0.5">
+            <div id="journey-bar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-rose-400 rounded-full transition-all duration-500" style="width: 10%;"></div>
+          </div>
+          <p class="en text-[11px] text-sky-100 leading-snug">
+            Complete today's quests &amp; listening drills to fly closer to Japan!
+          </p>
+          <p class="tl text-[11px] text-amber-100 leading-snug">
+            Tapusin ang daily quests at listening game para makalipad palapit sa Japan!
+          </p>
+        </div>
+
+        <div class="bg-white/10 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold">
+            <span>
+              <span class="en">💮 Weekly Stamp Rally</span>
+              <span class="tl">💮 Lingguhang Stamp Card</span>
+            </span>
+            <button type="button" id="btn-stamp-today" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-2xs transition">
+              + Check-in Today (+20 XP)
+            </button>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center" id="stamp-grid"></div>
+        </div>
+      </div>
+
+      <!-- Daily Quests -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🎯</span>
+            <h2 class="text-sm font-extrabold text-slate-900">
+              <span class="en block">Today's 10-Min Kit Quests</span>
+              <span class="tl block text-amber-800 text-xs">10-Minutong Misyon Ngayong Araw</span>
+            </h2>
+          </div>
+          <span id="quest-counter" class="text-[11px] font-extrabold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">0 / 3 Done</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quest-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="space-y-2" id="daily-quests-list"></div>
+      </div>
+
+      <!-- Play-Once Listening Drill -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-indigo-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base">🎧</span>
+            <h2 class="text-sm font-extrabold text-slate-900">
+              <span class="en block">JLPT "Play-Once" Listening Drill</span>
+              <span class="tl block text-indigo-700 text-xs">Pagsasanay sa Pakikinig (1 Beses Lang!)</span>
+            </h2>
+          </div>
+          <span class="text-[10px] font-extrabold bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full">Real Exam Style</span>
+        </div>
+
+        <p class="en text-xs text-slate-600 leading-relaxed">
+          In the real JLPT exam, <strong>audio plays ONLY ONCE</strong>! Press Play, listen carefully, and choose the matching meaning (+25 XP).
+        </p>
+        <p class="tl text-xs text-slate-600 leading-relaxed">
+          Sa actual JLPT exam, <strong>isang beses lang pinapatugtog ang audio</strong>! Makinig nang mabuti at piliin ang tamang sagot (+25 XP).
+        </p>
+
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-100 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="btn-play-once" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-2 transition">
+              <span>🔊</span>
+              <span class="en">Play Audio (1 Time Only!)</span>
+              <span class="tl">Pakinggan (1 Beses Lang!)</span>
+            </button>
+            <button type="button" id="btn-next-q" class="py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-50 transition">
+              Next ↻
+            </button>
+          </div>
+
+          <div id="quiz-status" role="status" aria-live="polite" class="text-[11px] font-bold text-center text-indigo-800"></div>
+          <div id="quiz-choices" class="space-y-2"></div>
+          <div id="quiz-feedback" role="region" aria-label="Quiz Feedback" aria-live="polite" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-xs space-y-1 pop-in"></div>
+        </div>
+      </div>
+
+      <!-- Reward Cards -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">🎴</span>
+            <h2 class="text-sm font-extrabold text-slate-900">
+              <span class="en block">Japan Life Reward Collection</span>
+              <span class="tl block text-rose-700 text-xs">Mga Reward Card sa Buhay sa Japan</span>
+            </h2>
+          </div>
+          <span class="text-[10px] font-bold text-slate-500">XP Rewards</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5" id="reward-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EXAM INFO -->
+    <section id="sec-overview" class="tab-sec hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">
+          <span class="en block">JLPT N5 Overview (Manila Test Site)</span>
+          <span class="tl block text-indigo-700 text-sm">Impormasyon sa JLPT N5 (Manila Test Site)</span>
+        </h2>
+        <p class="en text-xs text-slate-700 leading-relaxed">
+          For residents of <strong>Mabalacat / Dau / Angeles (Pampanga)</strong>, <strong>Manila</strong> is the official test site managed by <strong>The Japan Foundation, Manila (JFMO)</strong>.
+        </p>
+        <p class="tl text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+          Para sa mga taga-<strong>Mabalacat / Dau / Angeles (Pampanga)</strong>, sa <strong>Manila</strong> ang opisyal na exam site ng <strong>The Japan Foundation, Manila (JFMO)</strong>.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-indigo-50/50 border border-indigo-100">
+            <div class="font-extrabold text-indigo-900">☀️ July Exam</div>
+            <p class="en text-slate-600 mt-1">Reg: Mid-Mar to Early Apr<br>Results: Late Aug</p>
+            <p class="tl text-slate-600 mt-1">Reg: Gitna ng Mar – Unang Apr<br>Resulta: Huling Aug</p>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-50/50 border border-sky-100">
+            <div class="font-extrabold text-sky-900">🎄 December Exam</div>
+            <p class="en text-slate-600 mt-1">Reg: Mid-Aug to Early Sep<br>Results: Late Jan</p>
+            <p class="tl text-slate-600 mt-1">Reg: Gitna ng Aug – Unang Sep<br>Resulta: Huling Jan</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+          <div class="font-extrabold text-emerald-900">🎯 Passing Score: 80 / 180 pts</div>
+          <p class="en text-emerald-900 mt-0.5">Also meet section minimums: 19/60 in Listening and 38/120 in Language Knowledge + Reading.</p>
+          <p class="tl text-emerald-950 mt-0.5">Kailangan ding pumasa sa minimum ng bawat bahagi (19/60 sa Listening at 38/120 sa Language/Reading).</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-2 text-xs">
+        <div class="font-extrabold text-slate-900 text-sm">🔗 Official JLPT &amp; Practice Links</div>
+        <a href="https://jlpt-apply.jfmo.org.ph/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/80 font-bold text-indigo-700">1. JLPT Philippines Registration Portal ↗</a>
+        <a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/80 font-bold text-emerald-700">2. Official JLPT N5 Sample Questions &amp; Audio ↗</a>
+        <a href="https://minato-jf.jp/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200/80 font-bold text-sky-700">3. JF Japanese e-Learning "Minato" ↗</a>
+        <a href="https://jisho.org/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200/80 font-bold text-slate-800">4. Jisho.org Dictionary ↗</a>
+      </div>
+    </section>
+
+    <!-- TAB 3: DAU TO MANILA & BAG CHECKLIST -->
+    <section id="sec-travel" class="tab-sec hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3 text-xs">
+        <h2 class="text-base font-bold text-slate-900">
+          <span class="en block">🚌 Dau / SM Clark ➔ Manila Routes</span>
+          <span class="tl block text-indigo-700 text-sm">🚌 Biyahe Mula Dau / SM Clark Papuntang Manila</span>
+        </h2>
+        <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+          <div class="font-extrabold text-blue-900">Dau Terminal ➔ Cubao (QC) (~1.5–2 hrs)</div>
+          <p class="en text-slate-700 mt-0.5">24/7 buses (Victory Liner, Five Star, Genesis, Solid North). Ideal for Quezon City venues.</p>
+          <p class="tl text-slate-700 mt-0.5">24/7 na bus papuntang Cubao. Pinakamainam kung sa Quezon City ang exam venue.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-sky-50/50 border border-sky-100">
+          <div class="font-extrabold text-sky-900">Dau / SM Clark P2P ➔ Manila / Trinoma (~1.5–2.5 hrs)</div>
+          <p class="en text-slate-700 mt-0.5">Use Avenida/Sampaloc/Pasay routes for Manila City/Makati, or Clark P2P to Trinoma for North EDSA/QC.</p>
+          <p class="tl text-slate-700 mt-0.5">Piliin ang ruta papuntang Manila City/Makati o Clark P2P papuntang Trinoma.</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">
+            <span class="en block">🎒 Exam Day Bag Checklist</span>
+            <span class="tl block text-indigo-700 text-sm">🎒 Mga Dadalhin sa Araw ng Exam</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <span id="checklist-counter" class="text-[10px] font-extrabold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">0 / 3</span>
+            <button type="button" id="btn-reset-chk" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Reset</button>
+          </div>
+        </div>
+        <div id="checklist-box" class="space-y-2 text-xs">
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center font-bold shrink-0">✓</span>
+            <div class="chk-text">
+              <div class="en font-bold text-slate-800">Printed Test Voucher (A4) &amp; Original Valid Photo ID</div>
+              <div class="tl font-bold text-slate-800">Naka-print na Test Voucher (A4) at Orihinal na Valid ID</div>
+            </div>
+          </label>
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center font-bold shrink-0">✓</span>
+            <div class="chk-text">
+              <div class="en font-bold text-slate-800">3–4 Sharpened No. 2 / HB Pencils + Eraser (No Ballpens)</div>
+              <div class="tl font-bold text-slate-800">3–4 na tasadong Lapis (No. 2 / HB) at pambura (Bawal ballpen)</div>
+            </div>
+          </label>
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center font-bold shrink-0">✓</span>
+            <div class="chk-text">
+              <div class="en font-bold text-slate-800">Analog Watch (No Smartwatch) + Jacket + Fare</div>
+              <div class="tl font-bold text-slate-800">Ordinaryong relo (Bawal smartwatch) + Jacket + Pamasahe</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIFE IN JAPAN ILLUSTRATIONS -->
+    <section id="sec-future" class="tab-sec hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <h2 class="text-base font-bold text-slate-900">
+          <span class="en block">🗾 Imagine Your Life in Japan ✨</span>
+          <span class="tl block text-rose-700 text-sm">🗾 Isipin ang Buhay Mo sa Japan ✨</span>
+        </h2>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-sky-50 to-blue-50/70 border border-sky-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16" aria-hidden="true">
+              <rect x="6" y="8" width="108" height="54" rx="10" fill="#E0F2FE" />
+              <line x1="18" y1="12" x2="18" y2="56" stroke="#64748B" stroke-width="2.5" />
+              <line x1="8" y1="18" x2="112" y2="18" stroke="#94A3B8" stroke-width="1.5" />
+              <rect x="24" y="22" width="32" height="12" rx="2" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+              <rect x="24" y="27" width="32" height="3" fill="#10B981" />
+              <path d="M56 54 L64 32 Q67 28 74 28 H108 V54 Z" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" />
+              <path d="M58 46 H108 V50 H57 Z" fill="#2563EB" />
+              <rect x="67" y="33" width="12" height="9" rx="2" fill="#38BDF8" />
+              <rect x="83" y="33" width="10" height="9" rx="2" fill="#93C5FD" />
+              <rect x="96" y="33" width="9" height="9" rx="2" fill="#93C5FD" />
+              <rect x="6" y="54" width="108" height="10" rx="3" fill="#CBD5E1" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-sky-950">
+              <span class="en">Riding Trains Easily</span>
+              <span class="tl">Pagsakay sa Train</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Read station signs &amp; travel smoothly.</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Makakabasa ng signs at makakasakay nang mag-isa.</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-amber-50 to-orange-50/70 border border-amber-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16" aria-hidden="true">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#FEF3C7" />
+              <path d="M46 24 Q43 18 47 13" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M60 22 Q57 16 61 11" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M74 24 Q71 18 75 13" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <line x1="34" y1="26" x2="92" y2="21" stroke="#92400E" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="34" y1="30" x2="92" y2="27" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="52" cy="36" rx="9" ry="5" fill="#FDE047" />
+              <circle cx="69" cy="35" r="5" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.5" />
+              <path d="M34 37 H86 L78 57 Q60 63 42 57 Z" fill="#DC2626" />
+              <rect x="34" y="37" width="52" height="4" fill="#FACC15" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-amber-950">
+              <span class="en">Ordering Food</span>
+              <span class="tl">Pag-order ng Pagkain</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Order ramen &amp; meals in Japanese.</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Maka-order ng ramen nang direkta.</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-rose-50 to-pink-50/70 border border-rose-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16" aria-hidden="true">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#FFE4E6" />
+              <polygon points="36,36 60,20 84,36" fill="#334155" />
+              <rect x="42" y="36" width="36" height="24" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="22" y="44" width="4" height="16" fill="#78350F" />
+              <circle cx="24" cy="36" r="11" fill="#F472B6" />
+              <circle cx="17" cy="40" r="7" fill="#F9A8D4" />
+              <circle cx="31" cy="40" r="7" fill="#FBCFE8" />
+              <rect x="6" y="60" width="108" height="6" rx="3" fill="#86EFAC" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-rose-950">
+              <span class="en">4 Seasons in Japan</span>
+              <span class="tl">4 Seasons sa Japan</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Sakura in spring &amp; cozy daily life.</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Sakura sa spring at magandang buhay.</p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-emerald-50 to-teal-50/70 border border-emerald-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16" aria-hidden="true">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#ECFDF5" />
+              <rect x="18" y="14" width="38" height="16" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" />
+              <text x="37" y="25" text-anchor="middle" fill="#065F46" font-size="8" font-weight="bold">こんにちは!</text>
+              <rect x="64" y="18" width="38" height="16" rx="8" fill="#3B82F6" />
+              <text x="83" y="29" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="bold">ありがとう!</text>
+              <circle cx="38" cy="43" r="8" fill="#FDBA74" />
+              <path d="M26 64 Q38 52 50 64 Z" fill="#EC4899" />
+              <circle cx="82" cy="43" r="8" fill="#FED7AA" />
+              <path d="M70 64 Q82 52 94 64 Z" fill="#2563EB" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-emerald-950">
+              <span class="en">Warm Conversations</span>
+              <span class="tl">Masayang Kwentuhan</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Connect in Japanese with confidence.</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Makipagkwentuhan sa Japanese.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav aria-label="Main Tabs" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+    <div class="max-w-md mx-auto grid grid-cols-4 h-16">
+      <button type="button" data-tab="quest" id="btn-quest" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-xs">
+        <span class="text-lg">🔥</span>
+        <span class="text-[10px]">Daily Quest</span>
+      </button>
+      <button type="button" data-tab="overview" id="btn-overview" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-xs">
+        <span class="text-lg">📘</span>
+        <span class="text-[10px]">Exam Info</span>
+      </button>
+      <button type="button" data-tab="travel" id="btn-travel" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-xs">
+        <span class="text-lg">🚌</span>
+        <span class="text-[10px]">Dau➔Manila</span>
+      </button>
+      <button type="button" data-tab="future" id="btn-future" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-xs">
+        <span class="text-lg">🗾</span>
+        <span class="text-[10px]">Life in JP</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEYS = Object.freeze({
+        state: "jlpt_pampanga_modular_state_v4",
+        checklist: "jlpt_pampanga_modular_chk_v4",
+        lang: "jlpt_pampanga_modular_lang_v4"
+      });
+
+      const QUEST_DEFS = Object.freeze([
+        {
+          en: "Practice 10 phrases on N5 200 App (+30 XP)",
+          tl: "Mag-practice ng 10 phrases sa N5 App (+30 XP)",
+          xp: 30,
+          url: "https://hogeasdf.github.io/forJ/n5v3.html",
+          btnClass: "bg-indigo-600 text-white"
+        },
+        {
+          en: 'Win 1 "Play-Once" Listening Quiz below (+30 XP)',
+          tl: "Makasagot ng 1 Listening Quiz sa ibaba (+30 XP)",
+          xp: 30,
+          url: null,
+          btnClass: ""
+        },
+        {
+          en: "Preview 3 phrases on N4 App (+30 XP)",
+          tl: "Silipin ang 3 phrases sa N4 App (+30 XP)",
+          xp: 30,
+          url: "https://hogeasdf.github.io/forJ/n4v1.html",
+          btnClass: "bg-emerald-600 text-white"
+        }
+      ]);
+
+      const REWARD_DEFS = Object.freeze([
+        { req: 0, icon: "🍙", title: "Konbini Debut", en: "Buy onigiri & coffee in Japan!", tl: "Bumili ng onigiri at kape!" },
+        { req: 50, icon: "🚃", title: "Tokyo Train Pro", en: "Ride Yamanote Line solo!", tl: "Sumakay ng train nang mag-isa!" },
+        { req: 120, icon: "🍜", title: "Ramen Master", en: "Order ramen like a local!", tl: "Umorder ng ramen sa Japan!" },
+        { req: 200, icon: "🗻", title: "Goukaku Omamori", en: "JLPT Pass Charm & Mt. Fuji!", tl: "Amulet para makapasa sa JLPT!" }
+      ]);
+
+      const LISTENING_BANK = Object.freeze([
+        {
+          jp: "すみません、駅はどこですか。",
+          romaji: "Sumimasen, eki wa doko desu ka.",
+          correct: 0,
+          choicesEn: ["Excuse me, where is the station?", "How much is this ticket?", "What time does the train leave?"],
+          choicesTl: ["Excuse me, saan ang train station?", "Magkano ang ticket na ito?", "Anong oras aalis ang train?"]
+        },
+        {
+          jp: "ラーメンをひとつください。",
+          romaji: "Raamen o hitotsu kudasai.",
+          correct: 1,
+          choicesEn: ["The bill, please.", "One ramen, please.", "Water, please."],
+          choicesTl: ["Ang bill, please.", "Isang ramen po, please.", "Tubig po, please."]
+        },
+        {
+          jp: "あしたの朝、七時に起きます。",
+          romaji: "Ashita no asa, shichi-ji ni okimasu.",
+          correct: 2,
+          choicesEn: ["I sleep at 7 PM tonight.", "The exam starts at 9 AM.", "I will wake up at 7 AM tomorrow."],
+          choicesTl: ["Matutulog ako nang 7 PM.", "9 AM ang simula ng exam.", "Gigising ako nang 7 AM bukas."]
+        },
+        {
+          jp: "これはいくらですか。",
+          romaji: "Kore wa ikura desu ka.",
+          correct: 0,
+          choicesEn: ["How much is this?", "What is this?", "Whose is this?"],
+          choicesTl: ["Magkano ito?", "Ano ito?", "Kanino ito?"]
+        },
+        {
+          jp: "日本語の勉強は楽しいです。",
+          romaji: "Nihongo no benkyou wa tanoshii desu.",
+          correct: 1,
+          choicesEn: ["Japanese kanji is difficult.", "Studying Japanese is fun!", "I live in Pampanga."],
+          choicesTl: ["Mahirap ang Japanese kanji.", "Masaya ang pag-aaral ng Japanese!", "Nakatira ako sa Pampanga."]
+        },
+        {
+          jp: "右に曲がってください。",
+          romaji: "Migi ni magatte kudasai.",
+          correct: 2,
+          choicesEn: ["Please go straight.", "Please turn left.", "Please turn right."],
+          choicesTl: ["Dumiretso po kayo.", "Kumaliwa po kayo.", "Kumanan po kayo."]
+        }
+      ]);
+
+      function isStorageAvailable() {
+        try {
+          const probe = "__jlpt_probe__";
+          localStorage.setItem(probe, "1");
+          localStorage.removeItem(probe);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+      const storageAvailable = isStorageAvailable();
+      const memoryFallbackStore = new Map();
+
+      const StorageRepo = {
+        getJSON(key, fallback) {
+          try {
+            const raw = storageAvailable ? localStorage.getItem(key) : (memoryFallbackStore.get(key) ?? null);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (_) {
+            return fallback;
+          }
+        },
+        setJSON(key, value) {
+          try {
+            if (storageAvailable) { localStorage.setItem(key, JSON.stringify(value)); } else { memoryFallbackStore.set(key, JSON.stringify(value)); }
+          } catch (_) {}
+        },
+        getStr(key, fallback) {
+          try {
+            const val = storageAvailable ? localStorage.getItem(key) : (memoryFallbackStore.get(key) ?? null);
+            return typeof val === "string" ? val : fallback;
+          } catch (_) {
+            return fallback;
+          }
+        },
+        setStr(key, value) {
+          try {
+            if (storageAvailable) { localStorage.setItem(key, String(value)); } else { memoryFallbackStore.set(key, String(value)); }
+          } catch (_) {}
+        }
+      };
+
+      const DateUtils = {
+        formatLocal(d) {
+          return (
+            d.getFullYear() + "-" +
+            String(d.getMonth() + 1).padStart(2, "0") + "-" +
+            String(d.getDate()).padStart(2, "0")
+          );
+        },
+        yesterdayStr(now) {
+          const y = new Date(now.getTime());
+          y.setDate(y.getDate() - 1);
+          return this.formatLocal(y);
+        },
+        sundayWeekKey(now) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          d.setDate(d.getDate() - d.getDay());
+          return this.formatLocal(d);
+        }
+      };
+
+      const STATE_SCHEMA_VERSION = 2;
+      function migrateStateShape(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const schemaVersion = Number.isFinite(raw.schemaVersion) ? raw.schemaVersion : 1;
+        return {
+          schemaVersion: Math.max(STATE_SCHEMA_VERSION, schemaVersion),
+          xp: Number.isFinite(raw.xp) ? Math.max(0, Math.floor(raw.xp)) : 0,
+          streak: Number.isFinite(raw.streak) ? Math.max(0, Math.floor(raw.streak)) : 0,
+          lastStampDate: typeof raw.lastStampDate === "string" ? raw.lastStampDate : "",
+          weekKey: typeof raw.weekKey === "string" ? raw.weekKey : "",
+          stamps: normalizeBoolArray(raw.stamps, 7),
+          questDate: typeof raw.questDate === "string" ? raw.questDate : "",
+          questsDone: normalizeBoolArray(raw.questsDone, 3)
+        };
+      }
+
+      const app = {
+        state: {
+          schemaVersion: STATE_SCHEMA_VERSION,
+          xp: 0,
+          streak: 0,
+          lastStampDate: "",
+          weekKey: "",
+          stamps: [false, false, false, false, false, false, false],
+          questDate: "",
+          questsDone: [false, false, false]
+        },
+        unlockedCache: new Set([0]),
+        quiz: {
+          idx: 0,
+          played: false,
+          answered: false
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let dom = null;
+      function initDomRegistry() {
+        if (dom) return dom;
+        dom = Object.freeze({
+          hdrStreak: $("hdr-streak"),
+          xpDisplay: $("xp-display"),
+          rankDisplay: $("rank-display"),
+          journeyBar: $("journey-bar"),
+          btnStampToday: $("btn-stamp-today"),
+          stampGrid: $("stamp-grid"),
+          dailyQuestsList: $("daily-quests-list"),
+          questCounter: $("quest-counter"),
+          rewardCardsGrid: $("reward-cards-grid"),
+          btnPlayOnce: $("btn-play-once"),
+          btnNextQ: $("btn-next-q"),
+          quizStatus: $("quiz-status"),
+          quizChoices: $("quiz-choices"),
+          quizFeedback: $("quiz-feedback"),
+          btnResetChk: $("btn-reset-chk"),
+          checklistInputs: Array.from(document.querySelectorAll("#checklist-box input")),
+          langButtons: Array.from(document.querySelectorAll(".lang-btn")),
+          navTabs: Array.from(document.querySelectorAll(".nav-tab")),
+          tabSections: Array.from(document.querySelectorAll(".tab-sec"))
+        });
+        return dom;
+      }
+
+      function computeRankInfo(xp) {
+        const pct = Math.min(100, Math.max(10, Math.round((xp / 250) * 100)));
+        if (xp >= 200) return { label: "Japan Ready! 🇯🇵", pct, nextText: "MAX RANK!" };
+        if (xp >= 120) return { label: "Manila Challenger 📝", pct, nextText: `Next: ${200 - xp} XP to Japan Ready` };
+        if (xp >= 50) return { label: "NLEX Traveler 🚌", pct, nextText: `Next: ${120 - xp} XP to Manila` };
+        return { label: "Dau Starter", pct, nextText: `Next: ${50 - xp} XP to NLEX` };
+      }
+
+      function normalizeBoolArray(arr, len) {
+        return Array.isArray(arr) && arr.length === len
+          ? arr.map(Boolean)
+          : Array(len).fill(false);
+      }
+
+      function applyAction(action, now = new Date()) {
+        const today = DateUtils.formatLocal(now);
+        const yesterday = DateUtils.yesterdayStr(now);
+        const currentWeek = DateUtils.sundayWeekKey(now);
+
+        switch (action.type) {
+          case "SYNC_DATE": {
+            let changed = false;
+            if (app.state.weekKey !== currentWeek) {
+              app.state.weekKey = currentWeek;
+              app.state.stamps = Array(7).fill(false);
+              changed = true;
+            }
+            if (app.state.lastStampDate && app.state.lastStampDate !== today && app.state.lastStampDate !== yesterday && app.state.streak !== 0) {
+              app.state.streak = 0;
+              changed = true;
+            }
+            if (app.state.questDate !== today) {
+              app.state.questDate = today;
+              app.state.questsDone = Array(3).fill(false);
+              changed = true;
+            }
+            return changed;
+          }
+          case "CHECK_IN": {
+            if (app.state.lastStampDate === today) return false;
+            if (app.state.weekKey !== currentWeek) {
+              app.state.weekKey = currentWeek;
+              app.state.stamps = Array(7).fill(false);
+            }
+            app.state.streak = app.state.lastStampDate === yesterday ? app.state.streak + 1 : 1;
+            app.state.lastStampDate = today;
+            app.state.stamps[now.getDay()] = true;
+            app.state.xp = Math.max(0, app.state.xp + 20);
+            return true;
+          }
+          case "TOGGLE_QUEST": {
+            const def = QUEST_DEFS[action.index];
+            if (!def) return false;
+            const nextDone = !app.state.questsDone[action.index];
+            app.state.questsDone[action.index] = nextDone;
+            app.state.xp = nextDone
+              ? Math.max(0, app.state.xp + def.xp)
+              : Math.max(0, app.state.xp - def.xp);
+            return true;
+          }
+          case "SCORE_LISTENING": {
+            if (!action.isRight) return false;
+            app.state.xp = Math.max(0, app.state.xp + 25);
+            if (!app.state.questsDone[1]) {
+              app.state.questsDone[1] = true;
+              app.state.xp = Math.max(0, app.state.xp + QUEST_DEFS[1].xp);
+            }
+            return true;
+          }
+          default:
+            return false;
+        }
+      }
+
+      function dispatch(action, now = new Date()) {
+        if (applyAction(action, now)) {
+          persistState();
+        }
+      }
+
+      function loadState(now = new Date()) {
+        const migrated = migrateStateShape(StorageRepo.getJSON(STORAGE_KEYS.state, null));
+        if (migrated) {
+          app.state = migrated;
+        }
+
+        const dirty = applyAction({ type: "SYNC_DATE" }, now);
+        app.unlockedCache = new Set(REWARD_DEFS.filter((r) => app.state.xp >= r.req).map((r) => r.req));
+        if (dirty) persistState();
+      }
+
+      function persistState() {
+        StorageRepo.setJSON(STORAGE_KEYS.state, app.state);
+        renderAllUI();
+      }
+
+      function stampToday(now = new Date()) {
+        dispatch({ type: "CHECK_IN" }, now);
+      }
+
+      function toggleQuest(idx) {
+        dispatch({ type: "TOGGLE_QUEST", index: idx });
+      }
+
+      function createBilingualSpan(enText, tlText, enClass, tlClass) {
+        const en = document.createElement("span");
+        en.className = `en ${enClass}`;
+        en.textContent = enText;
+        const tl = document.createElement("span");
+        tl.className = `tl ${tlClass}`;
+        tl.textContent = tlText;
+        return [en, tl];
+      }
+
+      function renderQuests() {
+        const list = dom.dailyQuestsList;
+        const frag = document.createDocumentFragment();
+        let doneCount = 0;
+
+        QUEST_DEFS.forEach((def, idx) => {
+          const checked = Boolean(app.state.questsDone[idx]);
+          if (checked) doneCount++;
+
+          const row = document.createElement("div");
+          row.className = "p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2";
+
+          const label = document.createElement("label");
+          label.className = "chk-item flex items-start gap-2.5 cursor-pointer flex-1";
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.className = "hidden";
+          input.checked = checked;
+          input.addEventListener("change", () => toggleQuest(idx));
+
+          const box = document.createElement("span");
+          box.className = "chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0";
+          box.textContent = "✓";
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "chk-text text-xs";
+          textWrap.append(...createBilingualSpan(def.en, def.tl, "block font-bold text-slate-800", "block font-bold text-slate-800"));
+
+          label.append(input, box, textWrap);
+          row.appendChild(label);
+
+          if (def.url) {
+            const link = document.createElement("a");
+            link.href = def.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = `text-[10px] font-extrabold px-2.5 py-1.5 rounded-lg shrink-0 ${def.btnClass}`;
+            link.textContent = "Open ↗";
+            row.appendChild(link);
+          }
+
+          frag.appendChild(row);
+        });
+        list.replaceChildren(frag);
+
+        dom.questCounter.textContent = `${doneCount} / ${QUEST_DEFS.length} Done`;
+        const questProgressBar = $("quest-progress-bar");
+        if (questProgressBar) {
+          const pct = Math.round((doneCount / QUEST_DEFS.length) * 100);
+          questProgressBar.style.width = `${pct}%`;
+        }
+      }
+
+      function renderRewards() {
+        const grid = dom.rewardCardsGrid;
+        const frag = document.createDocumentFragment();
+
+        REWARD_DEFS.forEach((r) => {
+          const unlocked = app.state.xp >= r.req;
+          const newlyUnlocked = unlocked && !app.unlockedCache.has(r.req);
+          if (unlocked) app.unlockedCache.add(r.req);
+
+          const card = document.createElement("div");
+          card.className = unlocked
+            ? `p-3 rounded-2xl border border-amber-200 bg-amber-50/70 text-center space-y-1${newlyUnlocked ? " pop-in" : ""}`
+            : "p-3 rounded-2xl border border-slate-200 bg-slate-100 text-center space-y-1 opacity-75";
+
+          const icon = document.createElement("div");
+          icon.className = "text-2xl";
+          icon.textContent = r.icon;
+
+          const title = document.createElement("div");
+          title.className = "text-[11px] font-extrabold text-slate-900";
+          title.textContent = r.title;
+
+          const desc = document.createElement("div");
+          desc.append(...createBilingualSpan(r.en, r.tl, "block text-[10px] text-slate-600 leading-tight", "block text-[10px] text-slate-600 leading-tight"));
+
+          const badge = document.createElement("span");
+          badge.className = unlocked
+            ? "inline-block text-[9px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"
+            : "inline-block text-[9px] font-extrabold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full";
+          badge.textContent = unlocked ? "UNLOCKED" : `🔒 ${r.req} XP`;
+
+          card.append(icon, title, desc, badge);
+          frag.appendChild(card);
+        });
+        grid.replaceChildren(frag);
+      }
+
+      function renderStamps() {
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const icons = ["🌸", "🗻", "🚄", "🍜", "⛩️", "🎌", "🌟"];
+        const grid = dom.stampGrid;
+        const frag = document.createDocumentFragment();
+
+        days.forEach((day, i) => {
+          const stamped = Boolean(app.state.stamps[i]);
+          const cell = document.createElement("div");
+          cell.className = stamped
+            ? "py-1.5 rounded-lg bg-amber-300 text-slate-900 font-black text-[10px] shadow-2xs"
+            : "py-1.5 rounded-lg bg-white/10 text-sky-200 font-semibold text-[10px]";
+
+          const top = document.createElement("div");
+          top.textContent = stamped ? icons[i] : "・";
+          const sub = document.createElement("div");
+          sub.className = "text-[9px] mt-0.5";
+          sub.textContent = day;
+
+          cell.append(top, sub);
+          frag.appendChild(cell);
+        });
+        grid.replaceChildren(frag);
+      }
+
+      function renderAllUI() {
+        const { label, pct, nextText } = computeRankInfo(app.state.xp);
+        const nextRankHint = $("next-rank-hint");
+        if (nextRankHint) nextRankHint.textContent = nextText;
+        dom.xpDisplay.textContent = `${app.state.xp} XP`;
+        dom.hdrStreak.textContent = `🔥 ${app.state.streak}`;
+        dom.journeyBar.style.width = `${pct}%`;
+        dom.rankDisplay.textContent = `Rank: ${label}`;
+
+        const isCheckedToday = app.state.lastStampDate === DateUtils.formatLocal(new Date());
+        const stampBtn = dom.btnStampToday;
+        stampBtn.textContent = isCheckedToday ? "✓ Checked-in Today!" : "+ Check-in Today (+20 XP)";
+        stampBtn.className = isCheckedToday
+          ? "bg-emerald-400 text-slate-900 text-[10px] font-black px-2.5 py-1 rounded-lg"
+          : "bg-amber-400 hover:bg-amber-300 text-slate-900 text-[10px] font-black px-2.5 py-1 rounded-lg shadow-2xs transition";
+
+        renderStamps();
+        renderQuests();
+        renderRewards();
+      }
+
+      function renderListeningQuestion() {
+        const q = LISTENING_BANK[app.quiz.idx];
+        app.quiz.played = false;
+        app.quiz.answered = false;
+
+        const playBtn = dom.btnPlayOnce;
+        playBtn.disabled = false;
+        playBtn.classList.remove("opacity-50", "cursor-not-allowed");
+
+        const status = dom.quizStatus;
+        status.innerHTML = "";
+        status.append(...createBilingualSpan(
+          'Tap "Play Audio" — it plays ONLY ONCE!',
+          'Pindutin ang "Pakinggan" — 1 beses lang tutugtog!',
+          "block",
+          "block"
+        ));
+
+        dom.quizFeedback.classList.add("hidden");
+
+        const box = dom.quizChoices;
+        box.innerHTML = "";
+        for (let i = 0; i < 3; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full text-left p-2.5 rounded-xl bg-white hover:bg-indigo-50/70 border border-slate-200 text-xs font-bold text-slate-800 transition";
+          btn.append(...createBilingualSpan(
+            `${i + 1}. ${q.choicesEn[i]}`,
+            `${i + 1}. ${q.choicesTl[i]}`,
+            "block",
+            "block text-indigo-700 font-semibold mt-0.5"
+          ));
+          btn.addEventListener("click", () => handleListeningAnswer(i));
+          box.appendChild(btn);
+        }
+      }
+
+      function playListeningOnce() {
+        if (app.quiz.played) return;
+        app.quiz.played = true;
+
+        const playBtn = dom.btnPlayOnce;
+        playBtn.disabled = true;
+        playBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+        const status = dom.quizStatus;
+        status.innerHTML = "";
+        status.append(...createBilingualSpan(
+          "🔊 Played once! Select your answer below.",
+          "🔊 Natugtog na! Piliin ang tamang sagot sa ibaba.",
+          "block text-rose-600",
+          "block text-rose-600"
+        ));
+
+        const q = LISTENING_BANK[app.quiz.idx];
+        const speechError = !("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance === "undefined";
+        if (speechError) {
+          const fallbackBox = document.createElement("div");
+          fallbackBox.className = "text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1";
+          fallbackBox.textContent = `Audio unavailable on this device. Phrase: ${q.romaji}`;
+          status.appendChild(fallbackBox);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(q.jp);
+          utter.lang = "ja-JP";
+          utter.rate = 0.92;
+          utter.onerror = () => {
+            const speechStatus = document.createElement("span");
+            speechStatus.className = "block text-[10px] text-amber-700 mt-0.5";
+            speechStatus.textContent = "Speech synthesis fallback active.";
+            status.appendChild(speechStatus);
+          };
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      function handleListeningAnswer(choiceIdx) {
+        if (app.quiz.answered) return;
+        app.quiz.answered = true;
+
+        const q = LISTENING_BANK[app.quiz.idx];
+        const isRight = choiceIdx === q.correct;
+
+        document.querySelectorAll("#quiz-choices button").forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.correct) {
+            btn.classList.add("bg-emerald-50", "border-emerald-500", "text-emerald-900");
+          } else if (idx === choiceIdx && !isRight) {
+            btn.classList.add("bg-rose-50", "border-rose-400", "text-rose-900");
+          }
+        });
+
+        const fb = dom.quizFeedback;
+        fb.classList.remove("hidden");
+        fb.innerHTML = "";
+
+        const head = document.createElement("div");
+        if (isRight) {
+          head.className = "font-extrabold text-emerald-700";
+          head.textContent = "🎉 Correct! (+25 XP) / Tama!";
+          dispatch({ type: "SCORE_LISTENING", isRight: true });
+        } else {
+          head.className = "font-extrabold text-rose-600";
+          head.textContent = "💡 Nice try! Here is the phrase:";
+        }
+
+        const jpLine = document.createElement("div");
+        jpLine.className = "jp font-bold text-slate-900";
+        jpLine.textContent = q.jp;
+
+        const romajiLine = document.createElement("div");
+        romajiLine.className = "text-slate-500";
+        romajiLine.textContent = q.romaji;
+
+        fb.append(head, jpLine, romajiLine);
+      }
+
+      function setLang(mode) {
+        const valid = ["both", "en", "tl"].includes(mode) ? mode : "both";
+        document.body.classList.remove("lang-both", "lang-en", "lang-tl");
+        document.body.classList.add(`lang-${valid}`);
+
+        dom.langButtons.forEach((btn) => {
+          const active = btn.dataset.lang === valid;
+          btn.setAttribute("aria-pressed", String(active));
+          btn.className = active
+            ? "lang-btn py-1 px-2 rounded-lg bg-white text-indigo-800 shadow-2xs transition"
+            : "lang-btn py-1 px-2 rounded-lg text-white/90 hover:bg-white/10 transition";
+        });
+        StorageRepo.setStr(STORAGE_KEYS.lang, valid);
+      }
+
+      function showTab(name) {
+        const valid = ["quest", "overview", "travel", "future"].includes(name) ? name : "quest";
+        dom.tabSections.forEach((sec) => sec.classList.add("hidden"));
+        const activeSec = $(`sec-${valid}`);
+        if (activeSec) activeSec.classList.remove("hidden");
+
+        dom.navTabs.forEach((btn) => {
+          const active = btn.dataset.tab === valid;
+          if (active) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+          btn.className = active
+            ? "nav-tab flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold"
+            : "nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium";
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function updateChecklistCounter(inputs) {
+        const badge = $("checklist-counter");
+        if (!badge) return;
+        const done = inputs.filter((el) => el.checked).length;
+        badge.textContent = `${done} / ${inputs.length}`;
+      }
+      function initChecklist() {
+        const inputs = dom.checklistInputs;
+        const saved = StorageRepo.getJSON(STORAGE_KEYS.checklist, []);
+        inputs.forEach((cb, idx) => {
+          cb.checked = Array.isArray(saved) ? Boolean(saved[idx]) : false;
+          cb.addEventListener("change", () => {
+            StorageRepo.setJSON(STORAGE_KEYS.checklist, inputs.map((el) => el.checked));
+            updateChecklistCounter(inputs);
+          });
+        });
+        updateChecklistCounter(inputs);
+
+        dom.btnResetChk.addEventListener("click", () => {
+          inputs.forEach((cb) => { cb.checked = false; });
+          StorageRepo.setJSON(STORAGE_KEYS.checklist, inputs.map(() => false));
+          updateChecklistCounter(inputs);
+        });
+      }
+
+      function bindEvents() {
+        dom.langButtons.forEach((btn) => {
+          btn.addEventListener("click", () => setLang(btn.dataset.lang));
+        });
+        dom.navTabs.forEach((btn, idx, arr) => {
+          btn.addEventListener("click", () => showTab(btn.dataset.tab));
+          btn.addEventListener("keydown", (ev) => {
+            if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+              ev.preventDefault();
+              const delta = ev.key === "ArrowRight" ? 1 : -1;
+              const nextBtn = arr[(idx + delta + arr.length) % arr.length];
+              nextBtn.focus();
+              showTab(nextBtn.dataset.tab);
+            }
+          });
+        });
+        dom.btnStampToday.addEventListener("click", () => stampToday());
+        dom.btnPlayOnce.addEventListener("click", playListeningOnce);
+        function pickRandomQuestionIdx(currentIdx, total) {
+          if (total <= 1) return 0;
+          const offset = 1 + Math.floor(Math.random() * (total - 1));
+          return (currentIdx + offset) % total;
+        }
+        dom.btnNextQ.addEventListener("click", () => {
+          app.quiz.idx = pickRandomQuestionIdx(app.quiz.idx, LISTENING_BANK.length);
+          renderListeningQuestion();
+        });
+        const syncOnResume = () => {
+          if (document.visibilityState === "visible") {
+            dispatch({ type: "SYNC_DATE" });
+          }
+        };
+        document.addEventListener("visibilitychange", syncOnResume);
+        window.addEventListener("pageshow", syncOnResume);
+      }
+
+      function runSelfDiagnostics() {
+        const issues = [];
+        if (!Array.isArray(LISTENING_BANK) || LISTENING_BANK.length === 0) issues.push("empty_bank");
+        if (typeof computeRankInfo(0).pct !== "number") issues.push("rank_pct");
+        if (issues.length > 0 && typeof console !== "undefined") {
+          console.warn("Self-diagnostic issues:", issues);
+        }
+        return issues.length === 0;
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        runSelfDiagnostics();
+        initDomRegistry();
+        setLang(StorageRepo.getStr(STORAGE_KEYS.lang, "both"));
+        initChecklist();
+        bindEvents();
+        loadState();
+        showTab("quest");
+        renderAllUI();
+        renderListeningQuestion();
+      });
+    })();
+  </script>
+</body>
+</html>
