@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0" />
-  <title>Nihongo N5 Starter v3</title>
+  <title>Nihongo N4 Starter v1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -33,13 +33,14 @@
   <script>
     const SUPABASE_URL = "https://lrwzfmlmhhwcrkaxpzgj.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxyd3pmbWxtaGh3Y3JrYXhwemdqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODU3NTQsImV4cCI6MjExMTI2MTc1NH0.Ms3MUsiAwEdVS0zlFIeYcelyLT40fNosiSKr6SfjLl8";
+    const LOCAL_LOG_KEY = "n4_study_logs";
   </script>
 
-  <header class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-3 shadow-md sticky top-0 z-20">
+  <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white px-4 py-3 shadow-md sticky top-0 z-20">
     <div class="max-w-md mx-auto flex items-center justify-between">
       <div>
-        <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5"><span>🇯🇵</span> Nihongo N5 Starter</h1>
-        <p id="header-subtitle" class="text-xs text-blue-100">Kaya mo 'yan! 200 Daily Phrases</p>
+        <h1 class="text-lg font-bold tracking-tight flex items-center gap-1.5"><span>🇯🇵</span> Nihongo N4 Starter</h1>
+        <p id="header-subtitle" class="text-xs text-indigo-100">Kaya mo 'yan! 200 N4 Phrases</p>
       </div>
       <div id="sync-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/20 font-medium">Checking...</div>
     </div>
@@ -76,10 +77,10 @@
           <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%;"></div>
         </div>
         <div class="text-center py-4 px-3 bg-slate-50 rounded-2xl border border-slate-100 mb-4">
-          <span id="quiz-situation-tag" class="inline-block text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full mb-1.5">👋 Greetings</span>
-          <div id="quiz-question-romaji" class="text-2xl font-extrabold text-indigo-700 leading-snug mb-0.5">ohayou</div>
-          <div id="quiz-question-jp" class="text-sm font-medium jp-font text-slate-500 mb-3">おはよう</div>
-          <div id="quiz-illustration" class="w-36 h-24 mx-auto mb-3 rounded-2xl border border-slate-200/80 flex items-center justify-center text-5xl shadow-xs">🌅</div>
+          <span id="quiz-situation-tag" class="inline-block text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-1.5">🗣️ Daily Talk</span>
+          <div id="quiz-question-romaji" class="text-xl font-extrabold text-indigo-700 leading-snug mb-0.5">chotto matte kudasai</div>
+          <div id="quiz-question-jp" class="text-sm font-medium jp-font text-slate-500 mb-3">ちょっと 待って ください</div>
+          <div id="quiz-illustration" class="w-36 h-24 mx-auto mb-3 rounded-2xl border border-slate-200/80 flex items-center justify-center text-5xl shadow-xs">🕒</div>
           <button onclick="speakQuizWord()" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-white px-3.5 py-1.5 rounded-full border border-blue-100 shadow-xs active:scale-95"><span>🔊</span> Listen</button>
         </div>
         <div id="quiz-options" class="space-y-2.5"></div>
@@ -93,7 +94,7 @@
       <div id="quiz-result-card" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
         <div class="text-center py-2">
           <div id="quiz-result-emoji" class="text-4xl mb-2">🎉</div>
-          <span id="quiz-result-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">N5 Starter Check</span>
+          <span id="quiz-result-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 mb-1">N4 Starter Check</span>
           <h2 id="quiz-result-headline" class="text-xl font-bold text-slate-900">Magaling! Great job!</h2>
           <p class="text-sm text-slate-500 mt-1">Score: <span id="quiz-final-score" class="font-bold text-indigo-600 text-lg">5 / 5</span> (<span id="quiz-final-percent" class="font-semibold text-slate-700">100%</span>)</p>
         </div>
@@ -123,7 +124,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="text-base font-bold text-slate-800">Study History</h2>
+            <h2 class="text-base font-bold text-slate-800">N4 Study History</h2>
             <p id="progress-source-note" class="text-xs text-slate-500">Ang galing! Every step counts.</p>
           </div>
           <button onclick="loadProgressLogs()" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg active:scale-95 transition">↻ Refresh</button>
@@ -156,7 +157,7 @@
 
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 pb-safe">
     <div class="max-w-md mx-auto grid grid-cols-3 h-16">
-      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold"><span class="text-xl">🎯</span><span class="text-[11px]">N5 Quiz</span></button>
+      <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-blue-600 font-bold"><span class="text-xl">🎯</span><span class="text-[11px]">N4 Quiz</span></button>
       <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium"><span class="text-xl">📊</span><span class="text-[11px]">Progress</span></button>
       <button onclick="switchTab('appendix')" id="nav-appendix" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium"><span class="text-xl">📎</span><span class="text-[11px]">Appendix</span></button>
     </div>
@@ -178,230 +179,243 @@
       clock: ["🕒", "from-slate-100 to-blue-100"], heart: ["❤️", "from-rose-100 to-red-100"]
     };
 
-    // Built-in 200 N5 Phrases (tag|art|romaji|jp|en|tl)
-    const RAW_PHRASES_200 = [
-      "👋 Greetings|morning|ohayou|おはよう|Good morning (casual)|Magandang umaga",
-      "👋 Greetings|morning|ohayou gozaimasu|おはようございます|Good morning (polite)|Magandang umaga po",
-      "👋 Greetings|afternoon|konnichiwa|こんにちは|Hello / Good afternoon|Magandang hapon / Kumusta",
-      "👋 Greetings|evening|konbanwa|こんばんは|Good evening|Magandang gabi",
-      "👋 Greetings|night|oyasumi|おやすみ|Good night (casual)|Magandang gabi (matutulog na)",
-      "👋 Greetings|night|oyasuminasai|おやすみなさい|Good night (polite)|Magandang gabi po",
-      "👋 Greetings|genki_ask|genki?|げんき？|How are you? (casual)|Kumusta ka?",
-      "👋 Greetings|genki_ask|ogenki desu ka?|おげんきですか？|How are you? (polite)|Kumusta po kayo?",
-      "👋 Greetings|genki_fine|genki desu!|げんきです！|I'm fine / doing well!|Mabuti naman!",
-      "👋 Greetings|chat_phone|hisashiburi!|ひさしぶり！|Long time no see!|Matagal na tayong hindi nagkita!",
-      "👋 Greetings|reunion|aitakatta!|あいたかった！|I missed you / wanted to see you!|Na-miss kita!",
-      "👋 Greetings|first_meet|hajimemashite|はじめまして|Nice to meet you|Ikinagagalak kitang makilala",
-      "👋 Greetings|first_meet|yoroshiku onegaishimasu|よろしく おねがいします|Please treat me well / Nice to meet you|Ikaw na ang bahala / Salamat po",
-      "👋 Greetings|see_you|mata ne!|またね！|See you later!|Hanggang sa muli!",
-      "👋 Greetings|see_you|mata ashita|また あした|See you tomorrow|Kita tayo bukas",
-      "👋 Greetings|see_you|ja, mata|じゃ、また|Well then, see you|Sige, hanggang sa susunod",
-      "👋 Greetings|see_you|ki o tsukete|きをつけて|Take care!|Mag-ingat ka!",
-      "👋 Greetings|reunion|okaeri|おかえり|Welcome back / home|Maligayang pagbabalik",
-      "👋 Greetings|reunion|tadaima|ただいま|I'm back / I'm home|Nandito na ako",
-      "👋 Greetings|see_you|ittekimasu|いってきます|I'm heading out|Aalis na ako",
-      "👋 Greetings|see_you|itterasshai|いってらっしゃい|Have a safe trip / See you|Ingat sa pag-alis",
-      "👋 Greetings|see_you|sayounara|さようなら|Goodbye|Paalam",
-      "✨ Gratitude & Praise|thanks|arigatou!|ありがとう！|Thank you!|Salamat!",
-      "✨ Gratitude & Praise|thanks|arigatou gozaimasu|ありがとうございます|Thank you very much|Maraming salamat po",
-      "✨ Gratitude & Praise|thanks|doumo arigatou|どうも ありがとう|Thanks a lot|Maraming salamat",
-      "✨ Gratitude & Praise|thumbs_up|dou itashimashite|どういたしまして|You're welcome|Walang anuman",
-      "✨ Gratitude & Praise|place|sumimasen|すみません|Excuse me / I'm sorry|Makikiraan po / Pasensya na",
-      "✨ Gratitude & Praise|place|gomen nasai|ごめんなさい|I'm sorry|Pasensya na / Patawad",
-      "✨ Gratitude & Praise|thumbs_up|daijoubu desu|だいじょうぶです|It's okay / I'm fine|Ayos lang / Okay lang",
-      "✨ Gratitude & Praise|thumbs_up|daijoubu?|だいじょうぶ？|Are you okay?|Ayos ka lang ba?",
-      "✨ Gratitude & Praise|cute|kawaii!|かわいい！|Cute! / Pretty!|Ang cute! / Maganda!",
-      "✨ Gratitude & Praise|thumbs_up|sugoi!|すごい！|Amazing! / Awesome!|Ang galing!",
-      "✨ Gratitude & Praise|thumbs_up|ii ne!|いいね！|Nice! / Sounds good!|Maganda 'yan!",
-      "✨ Gratitude & Praise|heart|suki desu|すきです|I like it / I like you|Gusto ko ito / Gusto kita",
-      "✨ Gratitude & Praise|heart|daisuki!|だいすき！|I love it! / I love you!|Gustong-gusto ko! / Mahal kita!",
-      "✨ Gratitude & Praise|genki_fine|tanoshii!|たのしい！|Fun! / Enjoyable!|Masaya!",
-      "✨ Gratitude & Praise|genki_fine|ureshii!|うれしい！|I'm happy! / Glad!|Masaya ako!",
-      "✨ Gratitude & Praise|thumbs_up|ganbatte!|がんばって！|Good luck! / Do your best!|Kaya mo 'yan!",
-      "✨ Gratitude & Praise|thanks|otsukaresama|おつかれさま|Good work today / Thanks for your effort|Salamat sa trabaho mo ngayon",
-      "✨ Gratitude & Praise|thumbs_up|omedetou!|おめでとう！|Congratulations!|Binabati kita!",
-      "🍽️ Dining|delicious|oishii!|おいしい！|Delicious! / Yummy!|Masarap!",
-      "🍽️ Dining|delicious|itadakimasu|いただきます|Let's eat (before meal)|Kain na tayo (bago kumain)",
-      "🍽️ Dining|thanks|gochisousama deshita|ごちそうさまでした|Thank you for the meal|Salamat sa pagkain",
-      "🍽️ Dining|water|mizu kudasai|みず ください|Water, please|Tubig po, pakisuyo",
-      "🍽️ Dining|menu|menyuu kudasai|メニュー ください|Menu, please|Menu po, pakisuyo",
-      "🍽️ Dining|point_item|kore kudasai|これ ください|This one, please|Ito po, pakisuyo",
-      "🍽️ Dining|menu|osusume wa nan desu ka?|おすすめは なんですか？|What do you recommend?|Ano po ang mairerekomenda ninyo?",
-      "🍽️ Dining|delicious|onaka suita|おなか すいた|I'm hungry|Gutom na ako",
-      "🍽️ Dining|water|nodo kawaita|のど かわいた|I'm thirsty|Uhaw na ako",
-      "🍽️ Dining|delicious|onaka ippai|おなか いっぱい|I'm full|Busog na ako",
-      "🍽️ Dining|card_pay|okaikei onegaishimasu|おかいけい おねがいします|Check / Bill, please|Bill po, pakisuyo",
-      "🍽️ Dining|delicious|karai desu ka?|からいですか？|Is it spicy?|Maanghang ba ito?",
-      "🍽️ Dining|delicious|amai!|あまい！|Sweet!|Matamis!",
-      "🍽️ Dining|water|atsui!|あつい！|Hot!|Mainit!",
-      "🍽️ Dining|water|tsumetai!|つめたい！|Cold (drink/touch)!|Malamig!",
-      "🍽️ Dining|menu|futari desu|ふたりです|Table for two|Dalawa po kami",
-      "🍽️ Dining|menu|hitori desu|ひとりです|Table for one|Isa lang po ako",
-      "🍽️ Dining|thanks|kanpai!|かんぱい！|Cheers!|Tagay! / Cheers!",
-      "🍽️ Dining|delicious|mou sukoshi|もう すこし|A little more|Kaunti pa",
-      "🍽️ Dining|thumbs_up|kekkou desu|けっこうです|No thank you / I'm good|Hindi na po, salamat",
-      "🛍️ Shopping|price|ikura desu ka?|いくらですか？|How much is this?|Magkano ito?",
-      "🛍️ Shopping|point_item|kore wa nan desu ka?|これは なんですか？|What is this?|Ano ito?",
-      "🛍️ Shopping|point_item|sore misete kudasai|それ みせて ください|Please show me that|Pakipakita po niyan",
-      "🛍️ Shopping|card_pay|kaado tsukaemasu ka?|カード つかえますか？|Can I use a credit card?|Pwede bang gumamit ng card?",
-      "🛍️ Shopping|card_pay|genkin de|げんきんで|In cash, please|Cash po",
-      "🛍️ Shopping|bag|fukuro kudasai|ふくろ ください|A bag, please|Supot / bag po, pakisuyo",
-      "🛍️ Shopping|bag|fukuro wa irimasen|ふくろは いりません|I don't need a bag|Hindi ko na po kailangan ng bag",
-      "🛍️ Shopping|price|takai!|たかい！|Expensive! / High!|Mahal!",
-      "🛍️ Shopping|price|yasui!|やすい！|Cheap! / Affordable!|Mura!",
-      "🛍️ Shopping|cute|ookii|おおきい|Big / Large|Malaki",
-      "🛍️ Shopping|cute|chiisai|ちいさい|Small / Little|Maliit",
-      "🛍️ Shopping|point_item|hoka no iro arimasu ka?|ほかの いろ ありますか？|Do you have other colors?|May ibang kulay pa ba kayo?",
-      "🛍️ Shopping|bag|atarashii|あたらしい|New|Bago",
-      "🛍️ Shopping|card_pay|reshiito kudasai|レシート ください|Receipt, please|Resibo po, pakisuyo",
-      "🛍️ Shopping|bag|omiyage|おみやげ|Souvenir / Gift|Pasalubong",
-      "🗺️ Getting Around|place|toire wa doko desu ka?|トイレは どこですか？|Where is the restroom?|Nasaan ang CR / banyo?",
-      "🗺️ Getting Around|train|eki wa doko desu ka?|えきは どこですか？|Where is the station?|Nasaan ang istasyon?",
-      "🗺️ Getting Around|place|koko wa doko desu ka?|ここは どこですか？|Where am I / What is this place?|Nasaan tayo / Anong lugar ito?",
-      "🗺️ Getting Around|place|migi|みぎ|Right|Kanan",
-      "🗺️ Getting Around|place|hidari|ひだり|Left|Kaliwa",
-      "🗺️ Getting Around|place|massugu|まっすぐ|Straight ahead|Diretso lang",
-      "🗺️ Getting Around|place|chikai|ちかい|Near / Close|Malapit",
-      "🗺️ Getting Around|place|tooi|とおい|Far|Malayo",
-      "🗺️ Getting Around|train|densha|でんしゃ|Train|Tren",
-      "🗺️ Getting Around|train|kippu|きっぷ|Ticket|Tiket",
-      "🗺️ Getting Around|train|deguchi|でぐち|Exit|Labasan / Exit",
-      "🗺️ Getting Around|train|iriguchi|いりぐち|Entrance|Pasukan / Entrance",
-      "🗺️ Getting Around|place|chizu|ちず|Map|Mapa",
-      "🗺️ Getting Around|place|tasukete!|たすけて！|Help!|Tulong!",
-      "🗺️ Getting Around|place|mayoimashita|まよいました|I'm lost|Naligaw ako",
-      "💬 Daily Talk & Time|clock|ima nanji desu ka?|いま なんじですか？|What time is it now?|Anong oras na ngayon?",
-      "💬 Daily Talk & Time|clock|kyou|きょう|Today|Ngayong araw",
-      "💬 Daily Talk & Time|clock|ashita|あした|Tomorrow|Bukas",
-      "💬 Daily Talk & Time|clock|kinou|きのう|Yesterday|Kahapon",
-      "💬 Daily Talk & Time|chat_phone|wakarimasu|わかります|I understand|Naiintindihan ko",
-      "💬 Daily Talk & Time|chat_phone|wakarimasen|わかりません|I don't understand|Hindi ko naiintindihan",
-      "💬 Daily Talk & Time|chat_phone|mou ichido onegaishimasu|もう いちど おねがいします|One more time, please|Isa pa pong beses, pakisuyo",
-      "💬 Daily Talk & Time|chat_phone|yukkuri hanashite kudasai|ゆっくり はなして ください|Please speak slowly|Magsalita po nang dahan-dahan",
-      "💬 Daily Talk & Time|chat_phone|hai|はい|Yes|Oo / Opo",
-      "💬 Daily Talk & Time|chat_phone|iie|いいえ|No|Hindi / Hindi po",
-      "🔢 Numbers & Counting|price|ichi|いち|One (1)|Isa (1)",
-      "🔢 Numbers & Counting|price|ni|に|Two (2)|Dalawa (2)",
-      "🔢 Numbers & Counting|price|san|さん|Three (3)|Tatlo (3)",
-      "🔢 Numbers & Counting|price|yon / shi|よん / し|Four (4)|Apat (4)",
-      "🔢 Numbers & Counting|price|go|ご|Five (5)|Lima (5)",
-      "🔢 Numbers & Counting|price|roku|ろく|Six (6)|Anim (6)",
-      "🔢 Numbers & Counting|price|nana / shichi|なな / しち|Seven (7)|Pito (7)",
-      "🔢 Numbers & Counting|price|hachi|はち|Eight (8)|Walo (8)",
-      "🔢 Numbers & Counting|price|kyuu / ku|きゅう / く|Nine (9)|Siyam (9)",
-      "🔢 Numbers & Counting|price|juu|じゅう|Ten (10)|Sampu (10)",
-      "🔢 Numbers & Counting|price|hyaku|ひゃく|One hundred (100)|Isang daan (100)",
-      "🔢 Numbers & Counting|price|sen|せん|One thousand (1,000)|Isang libo (1,000)",
-      "🔢 Numbers & Counting|price|ichiman|いちまん|Ten thousand (10,000)|Sampung libo (10,000)",
-      "🔢 Numbers & Counting|point_item|hitotsu|ひとつ|One item / thing|Isang piraso",
-      "🔢 Numbers & Counting|point_item|futatsu|ふたつ|Two items / things|Dalawang piraso",
-      "🔢 Numbers & Counting|point_item|mittsu|みっつ|Three items / things|Tatlong piraso",
-      "🔢 Numbers & Counting|clock|ippun|いっぷん|One minute|Isang minuto",
-      "🔢 Numbers & Counting|clock|juppun|じゅっぷん|Ten minutes|Sampung minuto",
-      "🔢 Numbers & Counting|clock|han|はん|Half (past the hour)|Kalahati / Media",
-      "🔢 Numbers & Counting|price|zenbu de|ぜんぶで|In total / Altogether|Lahat-lahat",
-      "🌤️ Weather & Seasons|afternoon|ii tenki desu ne|いい てんきですね|Nice weather, isn't it?|Maganda ang panahon, hindi ba?",
-      "🌤️ Weather & Seasons|water|ame ga futte imasu|あめが ふっています|It's raining|Umuulan",
-      "🌤️ Weather & Seasons|night|yuki|ゆき|Snow|Niyebe / Snow",
-      "🌤️ Weather & Seasons|afternoon|atsui desu ne|あついですね|It's hot today, isn't it?|Mainit ngayon, ano?",
-      "🌤️ Weather & Seasons|night|samui!|さむい！|It's cold (weather)!|Malamig ang panahon!",
-      "🌤️ Weather & Seasons|morning|suzushii|すずしい|Cool / Refreshing|Presko / Malamig-lamig",
-      "🌤️ Weather & Seasons|morning|atatakai|あたたかい|Warm|Mainit-init / Maaliwalas",
-      "🌤️ Weather & Seasons|cute|haru|はる|Spring|Tagsibol / Spring",
-      "🌤️ Weather & Seasons|afternoon|natsu|なつ|Summer|Tag-init / Summer",
-      "🌤️ Weather & Seasons|evening|aki|あき|Autumn / Fall|Taglagas / Autumn",
-      "🌤️ Weather & Seasons|night|fuyu|ふゆ|Winter|Taglamig / Winter",
-      "🌤️ Weather & Seasons|cute|sakura|さくら|Cherry blossoms|Bulaklak ng sakura",
-      "🌤️ Weather & Seasons|bag|kasa|かさ|Umbrella|Payong",
-      "🌤️ Weather & Seasons|afternoon|hare|はれ|Sunny / Clear sky|Maaraw / Maaliwalas",
-      "🌤️ Weather & Seasons|evening|kumori|くもり|Cloudy|Maulap",
-      "💪 Feelings & Health|genki_fine|tsukaremashita|つかれました|I'm tired|Pagod na ako",
-      "💪 Feelings & Health|night|nemui|ねむい|I'm sleepy|Inaantok ako",
-      "💪 Feelings & Health|place|itai!|いたい！|Ouch! / It hurts!|Aray! / Masakit!",
-      "💪 Feelings & Health|place|atama ga itai|あたまが いたい|I have a headache|Masakit ang ulo ko",
-      "💪 Feelings & Health|place|onaka ga itai|おなかが いたい|I have a stomachache|Masakit ang tiyan ko",
-      "💪 Feelings & Health|place|kaze o hikimashita|かぜを ひきました|I caught a cold|Sinisipon / nilalagnat ako",
-      "💪 Feelings & Health|place|netsu ga arimasu|ねつが あります|I have a fever|May lagnat ako",
-      "💪 Feelings & Health|place|kusuri|くすり|Medicine|Gamot",
-      "💪 Feelings & Health|place|byouin|びょういん|Hospital / Clinic|Ospital / Klinika",
-      "💪 Feelings & Health|thumbs_up|yasumimasu|やすみます|I will rest / take a break|Magpapahinga muna ako",
-      "💪 Feelings & Health|heart|shinpai shinaide|しんぱい しないで|Don't worry|Huwag kang mag-alala",
-      "💪 Feelings & Health|genki_fine|bikkuri shita!|びっくりした！|I was surprised!|Nagulat ako!",
-      "💪 Feelings & Health|clock|isogashii|いそがしい|Busy|Abala / Busy",
-      "💪 Feelings & Health|genki_fine|hima desu|ひまです|I'm free (not busy)|Wala akong ginagawa / Libre ako",
-      "💪 Feelings & Health|heart|aitai|あいたい|I want to see you|Gusto kitang makita",
-      "🏠 Daily Life|delicious|tabemasu|たべます|To eat / I will eat|Kakain / Kumakain",
-      "🏠 Daily Life|water|nomimasu|のみます|To drink / I will drink|Iinom / Umiinom",
-      "🏠 Daily Life|train|ikimasu|いきます|To go / I will go|Pupunta / Aalis",
-      "🏠 Daily Life|reunion|kimasu|きます|To come|Darating / Pupunta rito",
-      "🏠 Daily Life|reunion|kaerimasu|かえります|To return home|Uwi na / Babalik sa bahay",
-      "🏠 Daily Life|night|nemasu|ねます|To sleep / go to bed|Matutulog",
-      "🏠 Daily Life|morning|okimasu|おきます|To wake up|Gigising",
-      "🏠 Daily Life|bag|kaimasu|かいます|To buy|Bibili",
-      "🏠 Daily Life|menu|mimasu|みます|To see / watch / look|Titingin / Manonood",
-      "🏠 Daily Life|chat_phone|kikimasu|ききます|To listen / ask|Makikinig / Magtatanong",
-      "🏠 Daily Life|menu|yomimasu|よみます|To read|Magbabasa",
-      "🏠 Daily Life|chat_phone|kakimasu|かきます|To write|Magsusulat",
-      "🏠 Daily Life|chat_phone|hanashimasu|はなします|To speak / talk|Magsasalita / Makikipag-usap",
-      "🏠 Daily Life|thumbs_up|benkyou shimasu|べんきょう します|To study|Mag-aaral",
-      "🏠 Daily Life|thanks|shigoto|しごと|Work / Job|Trabaho",
-      "🏠 Daily Life|reunion|uchi / ie|うち / いえ|Home / House|Bahay",
-      "🏠 Daily Life|chat_phone|denwa|でんわ|Telephone / Phone call|Telepono / Tawag",
-      "🏠 Daily Life|cute|shashin|しゃしん|Photo / Picture|Larawan / Picture",
-      "🏠 Daily Life|cute|shashin o totte mo ii desu ka?|しゃしんを とっても いいですか？|May I take a photo?|Pwede bang kumuha ng litrato?",
-      "🏠 Daily Life|thumbs_up|chotto matte kudasai|ちょっと まって ください|Please wait a moment|Sandali lang po, pakihintay",
-      "✈️ Travel & Hotel|train|kuukou|くうこう|Airport|Paliparan / Airport",
-      "✈️ Travel & Hotel|train|hikouki|ひこうき|Airplane|Eroplano",
-      "✈️ Travel & Hotel|bag|pasupooto|パスポート|Passport|Pasaporte",
-      "✈️ Travel & Hotel|bag|nimotsu|にもつ|Luggage / Baggage|Bagahe",
-      "✈️ Travel & Hotel|reunion|hoteru|ホテル|Hotel|Hotel",
-      "✈️ Travel & Hotel|reunion|chekkuin onegaishimasu|チェックイン おねがいします|Check-in, please|Magche-check in po",
-      "✈️ Travel & Hotel|reunion|chekkuauto|チェックアウト|Check-out|Check-out",
-      "✈️ Travel & Hotel|bag|kagi|かぎ|Key|Susi",
-      "✈️ Travel & Hotel|reunion|heya|へや|Room|Kwarto / Silid",
-      "✈️ Travel & Hotel|chat_phone|Wi-Fi arimasu ka?|Wi-Fi ありますか？|Is there Wi-Fi?|May Wi-Fi po ba?",
-      "✈️ Travel & Hotel|chat_phone|pasuwaado wa nan desu ka?|パスワードは なんですか？|What is the password?|Ano po ang password?",
-      "✈️ Travel & Hotel|train|takushii|タクシー|Taxi|Taxi",
-      "✈️ Travel & Hotel|train|basu|バス|Bus|Bus",
-      "✈️ Travel & Hotel|bag|konbini|コンビニ|Convenience store|Convenience store",
-      "✈️ Travel & Hotel|water|onsen|おんせん|Hot spring|Hot spring / Bukal",
-      "💬 Everyday Chat|chat_phone|sou desu ne|そうですね|That's right / Let me see|Oo nga po / Tingnan natin",
-      "💬 Everyday Chat|chat_phone|hontou desu ka?|ほんとうですか？|Really? / Is that true?|Totoo ba?",
-      "💬 Everyday Chat|chat_phone|naruhodo|なるほど|I see / Makes sense|Ganoon pala / Naiintindihan ko",
-      "💬 Everyday Chat|chat_phone|mochiron!|もちろん！|Of course!|Syempre naman!",
-      "💬 Everyday Chat|chat_phone|tabun|たぶん|Maybe / Probably|Siguro / Marahil",
-      "💬 Everyday Chat|chat_phone|chotto|ちょっと|A little / Excuse me...|Kaunti lang / Sandali...",
-      "💬 Everyday Chat|thumbs_up|totemo|とても|Very / Really|Sobrang / Napaka-",
-      "💬 Everyday Chat|thumbs_up|sukoshi|すこし|A little / A few|Kaunti",
-      "💬 Everyday Chat|chat_phone|naze / doushite?|なぜ / どうして？|Why?|Bakit?",
-      "💬 Everyday Chat|chat_phone|itsu?|いつ？|When?|Kailan?",
-      "💬 Everyday Chat|place|doko?|どこ？|Where?|Saan?",
-      "💬 Everyday Chat|first_meet|dare?|だれ？|Who?|Sino?",
-      "💬 Everyday Chat|point_item|dore?|どれ？|Which one?|Alin dito?",
-      "💬 Everyday Chat|chat_phone|nan / nani?|なん / なに？|What?|Ano?",
-      "💬 Everyday Chat|heart|issho ni ikimashou!|いっしょに いきましょう！|Let's go together!|Sabay na tayong pumunta!"
+    // Built-in 200 N4 Phrases (tag|art|romaji|jp|en|tl)
+    const RAW_PHRASES_N4_200 = [
+      // 🗣️ Daily Talk (30)
+      "🗣️ Daily Talk|clock|chotto matte kudasai|ちょっと 待って ください|Please wait a moment|Sandali lang po, pakihintay",
+      "🗣️ Daily Talk|chat_phone|mou sukoshi yukkuri hanashite kudasai|もう少し ゆっくり 話して ください|Please speak a little more slowly|Paki-dahan-dahan po nang kaunti ang pagsasalita",
+      "🗣️ Daily Talk|chat_phone|ima nan to iimashita ka?|今 何と 言いましたか？|What did you just say?|Ano po ang sinabi ninyo kanina?",
+      "🗣️ Daily Talk|chat_phone|imi ga wakarimasen|意味が わかりません|I don't understand the meaning|Hindi ko maintindihan ang ibig sabihin",
+      "🗣️ Daily Talk|chat_phone|kono kanji wa dou yomimasu ka?|この 漢字は どう 読みますか？|How do you read this kanji?|Paano basahin ang kanji na ito?",
+      "🗣️ Daily Talk|chat_phone|nihongo de nan to iimasu ka?|日本語で 何と 言いますか？|How do you say that in Japanese?|Paano ito sabihin sa wikang Hapon?",
+      "🗣️ Daily Talk|chat_phone|chigaimasu|ちがいます|That's different / No, that's wrong|Mali / Iba iyon",
+      "🗣️ Daily Talk|thumbs_up|sore wa ii kangae desu ne|それは いい 考えですね|That's a good idea|Magandang ideya iyan",
+      "🗣️ Daily Talk|chat_phone|dou sureba ii desu ka?|どう すれば いいですか？|What should I do?|Ano ang dapat kong gawin?",
+      "🗣️ Daily Talk|chat_phone|soudan shitai koto ga arimasu|相談したい ことが あります|There's something I want to consult about|May gusto akong pag-usapan o hingan ng payo",
+      "🗣️ Daily Talk|chat_phone|yakusoku shimasu|約束 します|I promise|Nangangako ako",
+      "🗣️ Daily Talk|chat_phone|wasurete shimaimashita|忘れて しまいました|I completely forgot|Nakalimutan ko na talaga",
+      "🗣️ Daily Talk|chat_phone|oboete imasu|覚えています|I remember|Naaalala ko pa",
+      "🗣️ Daily Talk|thumbs_up|ki ni shinaide kudasai|気に しないで ください|Please don't worry about it|Huwag mo nang intindihin iyon",
+      "🗣️ Daily Talk|thanks|otetsudai shimasu ka?|お手伝い しますか？|Shall I help you?|Tulungan ko na po kayo?",
+      "🗣️ Daily Talk|chat_phone|sore wa dou iu imi desu ka?|それは どういう 意味ですか？|What does that mean?|Ano ang ibig sabihin niyan?",
+      "🗣️ Daily Talk|chat_phone|mou ichido itte itadakemasu ka?|もう一度 言って いただけますか？|Could you say that one more time?|Pwede po bang pakiulit nang isa pang beses?",
+      "🗣️ Daily Talk|thumbs_up|naruhodo, sou iu koto desu ne|なるほど、そういう ことですね|I see, so that's what it means|Ganoon pala, iyon pala ang ibig sabihin",
+      "🗣️ Daily Talk|chat_phone|watashi mo sou omoimasu|私も そう 思います|I think so too|Ganoon din ang iniisip ko",
+      "🗣️ Daily Talk|chat_phone|chotto kikitai koto ga arun desu ga|ちょっと 聞きたいことが あるんですが|Excuse me, there's something I'd like to ask|Makikitanong lang po sana, may gusto akong itanong",
+      "🗣️ Daily Talk|chat_phone|machigaete shimaimashita|間違えて しまいました|I made a mistake by accident|Nagkamali ako nang hindi sinasadya",
+      "🗣️ Daily Talk|thumbs_up|zenzen mondai arimasen yo|全然 問題 ありませんよ|There's no problem at all|Walang problema kahit kaunti",
+      "🗣️ Daily Talk|chat_phone|hontou no koto o oshiete kudasai|本当の ことを 教えて ください|Please tell me the truth|Sabihin mo po sa akin ang totoo",
+      "🗣️ Daily Talk|chat_phone|himitsu ni shite okimasu|秘密に して おきます|I'll keep it a secret|Ililihim ko iyan",
+      "🗣️ Daily Talk|thumbs_up|omedetou gozaimasu! yokatta desu ne|おめでとう ございます！よかったですね|Congratulations! That's great news|Binabati kita! Mabuti naman at nagtagumpay ka",
+      "🗣️ Daily Talk|chat_phone|joudan desu yo, shinjinaide kudasai|冗談ですよ、信じないで ください|I'm just joking, don't believe it|Biro lang iyon, huwag mong paniwalaan",
+      "🗣️ Daily Talk|chat_phone|setsumei ga muzukashii desu|説明が 難しいです|It's difficult to explain|Mahirap ipaliwanag",
+      "🗣️ Daily Talk|thumbs_up|sugu ni shirabemasu ne|すぐに 調べますね|I'll look into it right away|Sisiyasatin / hahanapin ko agad iyan",
+      "🗣️ Daily Talk|chat_phone|kimerarenai node soudan sasete kudasai|決められないので 相談させて ください|I can't decide, so let me consult you|Hindi ako makapagdesisyon kaya magpapatulong sana ako",
+      "🗣️ Daily Talk|thanks|tasukete kurete hontou ni arigatou|助けて くれて 本当に ありがとう|Thank you so much for helping me|Maraming salamat talaga sa pagtulong mo sa akin",
+
+      // 🏠 Daily Life & Habits (30)
+      "🏠 Daily Life & Habits|morning|mainichi nanji ni okimasu ka?|毎日 何時に 起きますか？|What time do you wake up every day?|Anong oras ka nagigising araw-araw?",
+      "🏠 Daily Life & Habits|night|yoku nemuremashita ka?|よく 眠れましたか？|Did you sleep well?|Nakapagpahinga ka ba nang maayos?",
+      "🏠 Daily Life & Habits|bag|sentaku o shinakereba narimasen|洗濯を しなければ なりません|I have to do the laundry|Kailangan kong maglaba",
+      "🏠 Daily Life & Habits|bag|heya o souji shimashita|部屋を 掃除 しました|I cleaned the room|Nilinis ko ang kwarto",
+      "🏠 Daily Life & Habits|delicious|ryouri o tsukuru no ga suki desu|料理を 作るのが 好きです|I like cooking|Gusto kong magluto",
+      "🏠 Daily Life & Habits|chat_phone|shuumatsu wa nani o shimasu ka?|週末は 何を しますか？|What will you do on the weekend?|Ano ang gagawin mo sa weekend?",
+      "🏠 Daily Life & Habits|thumbs_up|issho ni kaerimasen ka?|一緒に 帰りませんか？|Won't you go home together?|Sabay na tayong umuwi?",
+      "🏠 Daily Life & Habits|bag|kagi o nakushite shimaimashita|かぎを なくして しまいました|I lost my key|Nawala ko ang susi",
+      "🏠 Daily Life & Habits|clock|jikan ni maiaimasu ka?|時間に 間に合いますか？|Will we make it on time?|Aabot ba tayo sa oras?",
+      "🏠 Daily Life & Habits|genki_fine|kyou wa yotei ga arimasu|今日は 予定が あります|I have plans today|May lakad / schedule ako ngayon",
+      "🏠 Daily Life & Habits|night|denki o keshite kudasai|電気を 消して ください|Please turn off the light|Pakipatay po ang ilaw",
+      "🏠 Daily Life & Habits|morning|mado o akete mo ii desu ka?|窓を 開けても いいですか？|May I open the window?|Pwede bang buksan ang bintana?",
+      "🏠 Daily Life & Habits|clock|maishuu undou shite imasu|毎週 運動 して います|I exercise every week|Nag-e-exercise ako linggo-linggo",
+      "🏠 Daily Life & Habits|thumbs_up|sukoshi zutsu nareru to omoimasu|少しずつ 慣れると 思います|I think you'll get used to it little by little|Masasanay ka rin nang paunti-unti",
+      "🏠 Daily Life & Habits|morning|asa gohan o tabete kara dekakemasu|朝ごはんを 食べてから 出かけます|I go out after eating breakfast|Umaalis ako pagkatapos kumain ng almusal",
+      "🏠 Daily Life & Habits|bag|gomi o dasu no o wasurete imashita|ごみを 出すのを 忘れて いました|I forgot to take out the trash|Nakalimutan kong ilabas ang basura",
+      "🏠 Daily Life & Habits|bag|nimotsu ga todoita ka kakunin shimasu|荷物が 届いたか 確認します|I'll check if the package arrived|Titingnan ko kung dumating na ang padala",
+      "🏠 Daily Life & Habits|night|neru mae ni ha o migakimasu|寝る 前に 歯を みがきます|I brush my teeth before going to sleep|Nagsisipilyo ako bago matulog",
+      "🏠 Daily Life & Habits|clock|maiasa nyuusu o mite imasu|毎朝 ニュースを 見て います|I watch the news every morning|Nanood ako ng balita tuwing umaga",
+      "🏠 Daily Life & Habits|bag|kasa o densha ni wasurete shimaimashita|傘を 電車に 忘れて しまいました|I accidentally left my umbrella on the train|Naiwan ko ang payong ko sa tren",
+      "🏠 Daily Life & Habits|thumbs_up|heya o katazukenakereba narimasen|部屋を 片付けなければ なりません|I have to tidy up the room|Kailangan kong magligpit ng kwarto",
+      "🏠 Daily Life & Habits|water|ofuro ni haitte kara nemasu|お風呂に 入ってから 寝ます|I go to sleep after taking a bath|Natutulog ako pagkatapos maligo sa bathtub",
+      "🏠 Daily Life & Habits|clock|kyou wa zangyou ga arisou desu|今日は 残業が ありそうです|It looks like I'll have overtime today|Mukhang mag-o-overtime ako ngayon",
+      "🏠 Daily Life & Habits|bag|kaimono ni iku tsumori desu|買い物に 行く つもりです|I intend to go shopping|Balak kong pumunta sa pamimili",
+      "🏠 Daily Life & Habits|chat_phone|sumaho no juuden ga nakunarimashita|スマホの 充電が なくなりました|My smartphone battery died|Naubusan na ng battery ang cellphone ko",
+      "🏠 Daily Life & Habits|morning|neboushite chikoku shisou ni narimashita|寝坊して 遅刻 しそうに なりました|I overslept and almost got late|Napahaba ang tulog ko kaya muntik na akong ma-late",
+      "🏠 Daily Life & Habits|delicious|reizouko no naka ni nani mo arimasen|冷蔵庫の 中に 何も ありません|There's nothing inside the refrigerator|Walang laman sa loob ng refrigerator",
+      "🏠 Daily Life & Habits|thumbs_up|mainichi nihongo o renshuu shite imasu|毎日 日本語を 練習 して います|I practice Japanese every day|Nagpa-practice ako ng Nihongo araw-araw",
+      "🏠 Daily Life & Habits|night|ashita hayai node mou nemasu|明日 早いので もう 寝ます|I have an early day tomorrow, so I'm going to sleep now|Maaga pa ako bukas kaya matutulog na ako",
+      "🏠 Daily Life & Habits|heart|kazoku ni denwa o kakemasu|家族に 電話を かけます|I'll call my family|Tatawagan ko ang pamilya ko",
+
+      // 🍽️ Dining & Shopping (30)
+      "🍽️ Dining & Shopping|delicious|kono ryouri wa totemo oishii desu|この 料理は とても おいしいです|This dish is very delicious|Napakasarap ng pagkaing ito",
+      "🍽️ Dining & Shopping|delicious|tamago o tsukawanai de kudasai|卵を 使わないで ください|Please don't use eggs|Huwag po sanang lagyan ng itlog",
+      "🍽️ Dining & Shopping|water|mizu o okawari dekimasu ka?|水を おかわり できますか？|Can I get a refill of water?|Pwede po bang mag-refill ng tubig?",
+      "🍽️ Dining & Shopping|menu|yoyaku o shite imasu|予約を して います|I have a reservation|May reservation po kami",
+      "🍽️ Dining & Shopping|menu|futari bun no seki o onegaishimasu|二人分の 席を お願いします|A table for two, please|Paki-handa po ng upuan para sa dalawa",
+      "🍽️ Dining & Shopping|price|shouhizei wa haitte imasu ka?|消費税は 入って いますか？|Is consumption tax included?|Kasama na po ba ang tax?",
+      "🍽️ Dining & Shopping|point_item|motto chiisai saizu wa arimasu ka?|もっと 小さい サイズは ありますか？|Do you have a smaller size?|May mas maliit pa po bang size?",
+      "🍽️ Dining & Shopping|point_item|kite mite mo ii desu ka?|着て みても いいですか？|May I try it on?|Pwede po bang isukat?",
+      "🍽️ Dining & Shopping|price|koukan shite moraemasu ka?|交換して もらえますか？|Could you exchange this for me?|Pwede po bang ipalit ito?",
+      "🍽️ Dining & Shopping|card_pay|henpin wa dekimasu ka?|返品は できますか？|Can I return this for a refund?|Pwede po bang isauli ito?",
+      "🍽️ Dining & Shopping|bag|purezento you ni tsutsunde kudasai|プレゼント用に 包んで ください|Please wrap it as a gift|Pakibalot po bilang regalo",
+      "🍽️ Dining & Shopping|delicious|onaka ga suite imasu ka?|おなかが すいて いますか？|Are you hungry?|Gutom ka na ba?",
+      "🍽️ Dining & Shopping|delicious|ippai tabete kudasai|いっぱい 食べて ください|Please eat plenty|Kumain ka nang marami",
+      "🍽️ Dining & Shopping|card_pay|issho ni haraimasu ka?|一緒に 払いますか？|Will we pay together?|Sabay na ba tayong magbabayad?",
+      "🍽️ Dining & Shopping|delicious|kono mise wa itsumo konde imasu ne|この 店は いつも 混んで いますね|This shop is always crowded, isn't it?|Laging matao ang tindahang ito, ano?",
+      "🍽️ Dining & Shopping|menu|nan-pun gurai machimasu ka?|何分 ぐらい 待ちますか？|About how many minutes is the wait?|Ilang minuto po humigit-kumulang ang paghihintay?",
+      "🍽️ Dining & Shopping|delicious|karai mono wa amari taberaremasen|辛い ものは あまり 食べられません|I can't really eat spicy food|Hindi ako masyadong nakakakain ng maanghang",
+      "🍽️ Dining & Shopping|water|atatakai ocha o onegaishimasu|温かい お茶を お願いします|Hot tea, please|Mainit na tsaa po, pakisuyo",
+      "🍽️ Dining & Shopping|delicious|mou onaka ga ippai de taberaremasen|もう おなかが いっぱいで 食べられません|I'm already full so I can't eat anymore|Busog na busog na ako kaya hindi na ako makakakain",
+      "🍽️ Dining & Shopping|card_pay|betsu-betsu ni haratte mo ii desu ka?|別々に 払っても いいですか？|May we pay separately?|Pwede po bang magbayad nang hiwalay?",
+      "🍽️ Dining & Shopping|card_pay|denshi manee wa tsukaemasu ka?|電子マネーは 使えますか？|Can I use e-money / IC card?|Pwede bang gumamit ng e-money / IC card?",
+      "🍽️ Dining & Shopping|price|mou sukoshi yasuku narimasen ka?|もう少し 安く なりませんか？|Could this be a little cheaper?|Pwede pa po bang bumaba nang kaunti ang presyo?",
+      "🍽️ Dining & Shopping|point_item|chotto ookisugiru mitai desu|ちょっと 大きすぎる みたいです|It seems a little too big|Mukhang medyo masyadong malaki ito",
+      "🍽️ Dining & Shopping|point_item|hoka no dezain mo mite mitai desu|他の デザインも 見て みたいです|I'd like to look at other designs too|Gusto ko ring tingnan ang ibang design",
+      "🍽️ Dining & Shopping|bag|omiyage ni choudo ii desu ne|お土産に ちょうど いいですね|This is just right for a souvenir|Tamang-tama ito para sa pasalubong",
+      "🍽️ Dining & Shopping|price|seeru de hangaku ni natte imashita|セールで 半額に なって いました|It was half price on sale|Naka-half price ito dahil sa sale",
+      "🍽️ Dining & Shopping|bag|reji wa doko ni arimasu ka?|レジは どこに ありますか？|Where is the cash register?|Nasaan po ang cashier / bayaran?",
+      "🍽️ Dining & Shopping|thanks|gochisousama deshita, totemo oishikatta desu|ごちそうさまでした、とても おいしかったです|Thank you for the meal, it was very delicious|Salamat sa pagkain, napakasarap po",
+      "🍽️ Dining & Shopping|menu|teikuauto wa dekimasu ka?|テイクアウトは できますか？|Is takeout available?|Pwede po bang mag-takeout?",
+      "🍽️ Dining & Shopping|delicious|amasa hikaeme de onegaishimasu|甘さ 控えめで お願いします|Less sweet, please|Bawasan po nang kaunti ang tamis",
+
+      // 🚃 Travel & Directions (25)
+      "🚃 Travel & Directions|train|kono densha wa eki ni tomarimasu ka?|この 電車は 駅に 止まりますか？|Does this train stop at the station?|Humihinto ba ang tren na ito sa istasyon?",
+      "🚃 Travel & Directions|train|norikae wa doko desu ka?|乗り換えは どこですか？|Where do I transfer trains?|Saan ang lipatan ng tren?",
+      "🚃 Travel & Directions|train|tsugi wa nan eki desu ka?|次は 何駅ですか？|What station is next?|Anong istasyon na ang susunod?",
+      "🚃 Travel & Directions|place|aruite dono kurai kakarimasu ka?|歩いて どのくらい かかりますか？|How long does it take on foot?|Gaano katagal kung lalakarin?",
+      "🚃 Travel & Directions|place|koko kara chikai desu ka?|ここから 近いですか？|Is it close from here?|Malapit lang ba ito mula rito?",
+      "🚃 Travel & Directions|place|michi ni mayotte shimaimashita|道に 迷って しまいました|I got lost on the way|Naligaw ako sa daan",
+      "🚃 Travel & Directions|train|takushii o yonde moraemasu ka?|タクシーを 呼んで もらえますか？|Could you call a taxi for me?|Pwede po bang ipatawag ng taxi?",
+      "🚃 Travel & Directions|reunion|nimotsu o azukatte moraemasu ka?|荷物を 預かって もらえますか？|Could you hold my luggage for me?|Pwede po bang ipa-iwan muna ang bagahe?",
+      "🚃 Travel & Directions|reunion|chekkuin wa nanji kara desu ka?|チェックインは 何時から ですか？|What time does check-in start?|Anong oras ang simula ng check-in?",
+      "🚃 Travel & Directions|place|shashin o totte mo ii desu ka?|写真を 撮っても いいですか？|May I take a photo?|Pwede bang kumuha ng litrato?",
+      "🚃 Travel & Directions|place|koko wa kin'en desu ka?|ここは 禁煙ですか？|Is this area non-smoking?|Bawal po bang manigarilyo rito?",
+      "🚃 Travel & Directions|chat_phone|eigo o hanaseru hito wa imasu ka?|英語を 話せる 人は いますか？|Is there anyone who can speak English?|May marunong po bang mag-Ingles dito?",
+      "🚃 Travel & Directions|train|kono basu wa kuukou made ikimasu ka?|この バスは 空港まで 行きますか？|Does this bus go to the airport?|Pupunta ba ang bus na ito hanggang airport?",
+      "🚃 Travel & Directions|train|shuuden wa nanji desu ka?|終電は 何時ですか？|What time is the last train?|Anong oras ang huling biyahe ng tren?",
+      "🚃 Travel & Directions|train|densha ga okurete iru sou desu|電車が 遅れて いる そうです|I hear the train is delayed|Mukhang naantala / delayed daw ang tren",
+      "🚃 Travel & Directions|place|kado o migi ni magatte kudasai|角を 右に 曲がって ください|Please turn right at the corner|Lumiko po kayo sa kanan sa kanto",
+      "🚃 Travel & Directions|place|shingou o watatte massugu itte kudasai|信号を 渡って まっすぐ 行って ください|Cross the traffic light and go straight|Tumawid sa traffic light at dumiretso lang",
+      "🚃 Travel & Directions|place|chizu de basho o oshiete moraemasu ka?|地図で 場所を 教えて もらえますか？|Could you show me the location on the map?|Pwede po bang ituro sa mapa ang lugar?",
+      "🚃 Travel & Directions|train|kippu o nakushite shimaimashita|切符を なくして しまいました|I lost my train ticket|Nawala ko ang tiket ko sa tren",
+      "🚃 Travel & Directions|reunion|chekkuauto no jikan o nobasemasu ka?|チェックアウトの 時間を 延ばせますか？|Can I extend the check-out time?|Pwede po bang i-extend ang oras ng check-out?",
+      "🚃 Travel & Directions|reunion|heya no kagi ga akimasen|部屋の かぎが 開きません|The room key won't open the door|Hindi nabubuksan ng susi ang pinto ng kwarto",
+      "🚃 Travel & Directions|place|chikaku ni konbini wa arimasu ka?|近くに コンビニは ありますか？|Is there a convenience store nearby?|May malapit po bang convenience store dito?",
+      "🚃 Travel & Directions|train|shinkansen no shiteiseki o yoyaku shimashita|新幹線の 指定席を 予約 しました|I reserved a seat on the Shinkansen|Nagpa-reserve ako ng upuan sa Shinkansen",
+      "🚃 Travel & Directions|place|keshiki ga totemo kirei desu ne|景色が とても きれいですね|The scenery is very beautiful, isn't it?|Napakaganda ng tanawin, hindi ba?",
+      "🚃 Travel & Directions|bag|omoi nimotsu o hakobu no o tetsudaimashou ka?|重い 荷物を 運ぶのを 手伝いましょうか？|Shall I help carry your heavy luggage?|Tulungan na po kitang buhatin ang mabigat na bagahe?",
+
+      // 💪 Feelings & Health (25)
+      "💪 Feelings & Health|genki_fine|kinou wa amari nemuremasen deshita|昨日は あまり 眠れませんでした|I couldn't sleep much yesterday|Hindi ako masyadong nakatulog kagabi",
+      "💪 Feelings & Health|place|kaze o hiita kamo shiremasen|かぜを ひいた かも しれません|I might have caught a cold|Baka sinipon o nilagnat ako",
+      "💪 Feelings & Health|place|atama ga zukizuki shimasu|頭が ずきずき します|My head is throbbing|Kumikirot ang ulo ko",
+      "💪 Feelings & Health|place|onaka no choushi ga warui desu|おなかの 調子が 悪いです|My stomach isn't feeling well|Masama ang pakiramdam ng tiyan ko",
+      "💪 Feelings & Health|place|kusuri o nonda hou ga ii desu ka?|薬を 飲んだ ほうが いいですか？|Should I take medicine?|Mas mainam bang uminom ng gamot?",
+      "💪 Feelings & Health|thumbs_up|muri o shinaide kudasai|無理を しないで ください|Please don't push yourself too hard|Huwag kang magpakapagod nang sobra",
+      "💪 Feelings & Health|genki_fine|sukoshi genki ni narimashita|少し 元気に なりました|I feel a little better now|Medyo gumaan na ang pakiramdam ko",
+      "💪 Feelings & Health|heart|aitakute tamaranai desu|会いたくて たまらないです|I miss you so much I can't stand it|Miss na miss na kita",
+      "💪 Feelings & Health|genki_fine|bikkuri shite koe ga demasen deshita|びっくりして 声が 出ませんでした|I was so surprised I couldn't speak|Nagulat ako kaya hindi ako nakapagsalita",
+      "💪 Feelings & Health|clock|saikin totemo isogashii desu|最近 とても 忙しいです|I've been very busy lately|Sobrang busy ko nitong mga nakaraang araw",
+      "💪 Feelings & Health|thumbs_up|daijoubu da to omoimasu|大丈夫だと 思います|I think it will be okay|Sa tingin ko ayos lang iyan",
+      "💪 Feelings & Health|heart|anata no koto o zutto kangaete imasu|あなたの ことを ずっと 考えて います|I've been thinking about you all along|Ikaw ang palagi kong i   "💪 Feelings & Health|genki_fine|kyou wa chotto kibun ga warui desu|今日は ちょっと 気分が 悪いです|I feel a little sick / unwell today|Medyo masama ang pakiramdam ko ngayon",
+      "💪 Feelings & Health|place|netsu ga sagatte yokatta desu|熱が 下がって よかったです|I'm glad your fever went down|Mabuti at bumaba na ang lagnat mo",
+      "💪 Feelings & Health|place|nodo ga itakute koe ga demasen|のどが 痛くて 声が 出ません|My throat hurts and I lost my voice|Masit ang lalamunan ko kaya walang lumalabas na boses",
+      "💪 Feelings & Health|thumbs_up|hayaku yoku naru to ii desu ne|早く よく なると いいですね|I hope you get well soon|Sana gumaling ka na agad",
+      "💪 Feelings & Health|genki_fine|shiken ni goukaku shite ureshii desu|試験に 合格 して うれしいです|I'm happy that I passed the exam|Masaya ako dahil nakapasa ako sa exam",
+      "💪 Feelings & Health|genki_fine|shinpai shite kurete arigatou|心配 して くれて ありã for worrying about me|Salamat sa pag-aalala mo sa akin",
+      "💪 Feelings & Health|heart|anshin shimashita|安心 しました|I'm relieved|Nakahinga ako nang maluwag / Panatag na ako",
+      "💪 Feelings & Health|genki_fine|kinchou shite imasu ga ganbarimasu|緊張 して いますが がんばります|I'm nervous, but I'll do my best|Kinakabahan ako pero gagalingan ko",
+      "💪 Feelings & Health|clock|tsukare ga tamatte iru you desu|疲れが たまって いる ようです|It seems fatiguelt up|Mukhang naipon na ang pagod ko",
+      "💪 Feelings & Health|thumbs_up|shinkokyuu shite ochitsuite kudasai|深呼吸 して 落ち着いて ください|Take a deep breath and calm down|Huminga ka nang malalim at kumalma",
+      "💪 Feelings & Health|heart|issho ni iru to anshin shimasu|一緒に いると 安心 します|I feel at ease when I'm with you|Panatag ang loob ko kapag kasama kita",
+      "💪 Feelings & Health|genki_fine|yume ga kanatte hontou ni ureshii|夢が かなって 本当にm truly happy my dream came true|Sobrang saya ko dahil natupad ang pangarap ko",
+      "💪 Feelings & Health|place|hoken-shou o motte kimashita ka?|保険証を 持って きましたか？|Did you bring your health insurance card?|Dala mo ba ang health insurance card mo?",
+
+      // 🌤️ Weather & Time (20)
+      "🌤️ Weather & Time|afternoon|kyou wa ame ga furu to omoimasu|今日は 雨が 降ると 思います|I think it will rain today|Sa tingin ko uulan ngayong araw",
+      "🌤️ Weather & Time|afternoon|kasa o motte kita hou ga ii desu|傘を 持って きた ほうが いいです|It's better to bring an umbrella|Mas magandang magdala ng payong",
+      "🌤️ Weather & Time|night|yoru wa mada samui desu ne|夜は まだ 寒いですね|It's still cold at night, isn't it?|Malamig pa rin kapag gabi, ano?",
+      "🌤️ Weather & Time|morning|kion ga agaru sou desu|気温が 上がる そうです|I hear the temperature will rise|Ayon sa balita, iinit daw ang panahon",
+      "🌤️ Weatlock|ashita no asa wa nanji ni aimasu ka?|明日の 朝は 何時に 会いますか？|What time shall we meet tomorrow morning?|Anong oras tayo magkikita bukas ng umaga?",
+      "🌤️ Weather & Time|clock|raigetsu nihon e ikimasu|来月 日本へ 行きます|I'm going to Japan next month|Pupunta ako sa Japan sa susunod na buwan",
+      "🌤️ Weather & Time|clock|mou sugu hajimarimasu|もう すぐ 始まります|It will start very soon|Magsisimula na ito maya-maya",
+      "🌤️ Weather & Time|cmae ni owarimashita|ずいぶん 前に 終わりました|It ended quite a while ago|Matagal nang natapos iyon",
+      "🌤️ Weather & Time|clock|nan-nichi gurai taizai shimasu ka?|何日 ぐらい 滞在 しますか？|About how many days will you stay?|Ilang araw ka magtatagal?",
+      "🌤️ Weather & Time|clock|jikan ga tarinai kamo shiremasen|時間が 足りない かも しれません|We might not have enough time|Baka kapusin tayo sa oras",
+      "🌤️ Weather & Time|afternoon|tenkiyohou to hare sou desu|天気予報に よると 晴れそうです|According to the weather forecast, it looks sunny|Ayon sa weather forecast, mukhang maaraw",
+      "🌤️ Weather & Time|night|taifuu ga chikazuite iru rashii desu|台風が 近づいて いる らしいです|It seems a typhoon is approaching|Parang papalapit daw ang bagyo",
+      "🌤️ Weather & Time|morning|asa to yoru wa kion no sa ga ookii desu|朝と 夜は 気温の 差が 大きいです|There's a big temperature difference between might|Malaki ang pagkakaiba ng temperatura sa umaga at gabi",
+      "🌤️ Weather & Time|afternoon|ame ga yande kara dekakemashou|雨が 止んでから 出かけましょう|Let's go out after the rain stops|Umalis na tayo kapag tumila na ang ulan",
+      "🌤️ Weather & Time|clock|raishuu no doyoubi wa aite imasu ka?|来週の 土曜日は 空いて いますか？|Are you free next Saturday?|Libre ka ba sa Sabado sa susunod na linggo?",
+      "🌤️ Weather & Time|clock|kyonen no haru ni nihon e kta|去年の 春に 日本へ 来ました|I came to Japan last spring|Dumating ako sa Japan noong nakaraang tagsibol",
+      "🌤️ Weather & Time|clock|mousugu natsuyasumi ga hajimarimasu|もうすぐ 夏休みが 始まります|Summer vacation will start soon|Malapit nang magsimula ang bakasyon sa tag-init",
+      "🌤️ Weather & Time|clock|ato juppun gurai de tsukimasu|あと 10分 ぐらいで 着きます|We'll arrive in about 10 more minutes|Darating na tayo sa loob ng humigit-kumulang 10 minuto",
+      "🌤️ Weather & Time|clock|yotei ga henkou ni narimashita|予定が 変更に なりました|The schedule has been changed|Nabago ang schedule / plano",
+      "🌤️ Weather & Time|cute|sakura ga saku kisetsu ga ichiban suki desu|桜が 咲く 季節が 一番 好きです|I like the season when cherry blossoms bloom the most|Pinakagusto ko ang panahon kung kailan namumulaklak ang sakura",
+
+      // 🤝 Polite & Relationships (20)
+      "🤝 Polite & Relationships|first_meet|hajimete omeni初めて お目にかかります|Pleased to meet you for the first time|Ikinagagalak kong makilala ka sa unang pagkakataon",
+      "🤝 Polite & Relationships|first_meet|kochira koso yoroshiku onegaishimasu|こちら こそ よろしく お願いします|Nice to meet you too / Please treat me well|Ako rin po, salamat at ikaw na ang bahala",
+      "🤝 Polite & Relationships|thanks|itsumo osewa ni natte imasu|いつも お世話に なって います|Thank you always for your support|Maraming salamat spalagiang tulong at pag-aalaga",
+      "🤝 Polite & Relationships|thanks|kyou wa arigatou gozaimashita|今日は ありがとうございました|Thank you very much for today|Maraming salamat po sa araw na ito",
+      "🤝 Polite & Relationships|thumbs_up|ganbatte kudasai ne|がんばって くださいね|Please do your best / Good luck|Galingan mo ha / Kaya mo 'yan",
+      "🤝 Polite & Relationships|reunion|genki sou de yokatta desu|元気そうで よかったですね|I'm glad you look well|Mabutasigla ka",
+      "🤝 Polite & Relationships|chat_phone|renraku shimasu ne|連絡 しますね|I'll contact you|Magcha-chat o tatawag ako sa'yo",
+      "🤝 Polite & Relationships|chat_phone|henji o matte imasu|返事を 待って います|I'm waiting for your reply|Hinihintay ko ang sagot mo",
+      "🤝 Polite & Relationships|thumbs_up|kurasu wa dou desu ka?|クラスは どう ですか？|How is your class?|Kumusta ang klase mo?",
+      "🤝 Polite & Relationships|heart|issho ni iru to tanoshii de 楽しいです|It's fun when I'm with you|Masaya ako kapag kasama kita",
+      "🤝 Polite & Relationships|first_meet|onamae o ukagatte mo yoroshii desu ka?|お名前を うかがっても よろしいですか？|May I ask your name?|Maaari ko po bang malaman ang pangalan ninyo?",
+      "🤝 Polite & Relationships|thanks|oishii omiyage o arigatou gozaimasu|おいしい お土産を ありがとうございます|Thank you for the delicious souvenir|Maraming salamat po sa masarap na pasalubong",
+      "ite & Relationships|thanks|oisogashii tokoro arigatou gozaimasu|お忙しい ところ ありがとうございます|Thank you for your time despite being busy|Maraming salamat po sa oras kahit abala kayo",
+      "🤝 Polite & Relationships|chat_phone|osoku natte sumimasen deshita|遅くなって すみませんでした|I'm sorry for being late|Pasensya na po at nahuli ako",
+      "🤝 Polite & Relationships|thumbs_up|okagesama de genki ni shite imasu|おかげさまで 元気に して います|Thanks doing well|Sa awa ng Diyos / salamat sa iyo, maayos naman ako",
+      "🤝 Polite & Relationships|reunion|hisashiburi ni aete hontou ni ureshii desu|久しぶりに 会えて 本当に うれしいです|I'm truly happy we could meet after a long time|Sobrang saya ko na nagkita tayo ulit pagkatapos ng matagal na panahon",
+      "🤝 Polite & Relationships|chat_phone|mata renraku sasete itadakimasu|また 連絡 させて いただきます|I'll contact you again|Makikipag-ugnayan po ako ulit sa inyo",
+      "🤝 Polite & Relationships|thumbs_up|douzo okamai naku|どうぞ お構い なく|Please don't go to any trouble for me|Huwag na po kayong mag-abala",
+      "🤝 Polite & Relationships|heart|itsumo ouen shite imasu yo|いつも 応援 して いますよ|I'm always cheering for you|Palagi kitang sinusuportahan",
+      "🤝 Polite & Relationships|see_you|mata asobi ni kite kudasai ne|また 遊びに 来て くださいね|Please come visit again sometime|Bumisita ka ulit dito sa susunod ha",
+
+       ✨ Useful N4 Expressions (20)
+      "✨ Useful N4 Expressions|thumbs_up|dekiru to omoimasu|できると 思います|I think I can do it|Sa tingin ko kaya kong gawin iyan",
+      "✨ Useful N4 Expressions|chat_phone|mada mita koto ga arimasen|まだ 見た ことが ありません|I haven't seen it yet|Hindi ko pa iyon nakikita",
+      "✨ Useful N4 Expressions|delicious|nihon no tabemono ni naremashita ka?|日本の 食べ物に 慣れましたか？|Have you gotten used to Japanese food?|Sanay ka naing Hapon?",
+      "✨ Useful N4 Expressions|chat_phone|shitsumon ga arimasu|質問が あります|I have a question|May tanong ako",
+      "✨ Useful N4 Expressions|thumbs_up|mou ichido setsumei shite kudasai|もう一度 説明して ください|Please explain it one more time|Paki-paliwanag po ulit nang isang beses",
+      "✨ Useful N4 Expressions|chat_phone|kikoemasen deshita|聞こえませんでした|I couldn't hear it|Hindi ko narinig",
+      "✨ Useful N4 Expressions|clock|kyou wa hayaku kaeremasu|今日は 早く 帰れます|I can go home early today|Makakauwi ako nang maaga ngayon",
+      "✨ Useful N4 Expressions|thumbs_up|anzen ni ki o tsukete kudasai|安全に 気を つけて ください|Please stay safe and be careful|Mag-ingat po kayo nang mabuti",
+      "✨ Useful N4 Expressions|heart|mata aeru hi o tanoshimi ni shite imasu|また 会える 日を 楽しみに して います|I'm looking forward to the day we can meet again|Excited na ako sa araw na muli tayong magkikita",
+      xpressions|thumbs_up|kono choushi de ganbarimashou|この 調子で がんばりましょう|Let's keep up the good work at this pace|Ipagpatuloy natin ang ganitong galing",
+      "✨ Useful N4 Expressions|thumbs_up|nihongo ga jouzu ni narimashita ne|日本語が 上手に なりましたね|Your Japanese has gotten really good!|Gumaling ka na sa pag-Nihongo!",
+      "✨ Useful N4 Expressions|chat_phone|mada jouzu ni hanasemasen ga benkyouchuu desu|まだ 上手に 話せませんが 勉強中です|I can well yet, but I'm studying|Hindi pa ako magaling magsalita pero nag-aaral pa ako",
+      "✨ Useful N4 Expressions|thumbs_up|yatte minai to wakarimasen|やって みないと わかりません|You won't know until you try|Hindi mo malalaman kung hindi mo susubukan",
+      "✨ Useful N4 Expressions|chat_phone|kantan ni iuto sou iu koto desu|簡単に 言うと そういう ことです|Simply put, that's what it means|Sa madaling salita, ganoon nga iyon",
+      "✨ Useful N4 Expressions|thumbs_up|junbi asu|準備が できて います|Preparations are ready|Handa na ang lahat",
+      "✨ Useful N4 Expressions|clock|sorosoro shitsurei shimasu|そろそろ 失礼 します|It's about time for me to excuse myself / head off|Mauuna na po ako / Oras na para magpaalam",
+      "✨ Useful N4 Expressions|chat_phone|nani ka tetsudaeru koto wa arimasu ka?|何か 手伝える ことは ありますか？|Is there anything I can help with?|May maitutulong po ba ako?",
+      "✨ Useful N4 Expressions|thumbs_up|daijtto umaku ikimasu yo|大丈夫、きっと うまく 行きますよ|It's okay, it will surely go well|Ayos lang iyan, siguradong magiging maayos ang lahat",
+      "✨ Useful N4 Expressions|heart|tanoshii jikan o arigatou gozaimashita|楽しい 時間を ありがとうございました|Thank you for the wonderful time|Maraming salamat sa masayang oras na magkasama",
+      "✨ Useful N4 Expressions|thumbs_up|kyou mo ichinichi ganbarimashou!|今日も 一日 がんばりましょう！|Let's do our best today too!|Galingan natin ulit ngayong araw!"
     ];
 
-    const BUILTIN_PHRASES = RAW_PHRASES_200.map(row => {
+    const BUILTIN_PHRASES = RAW_PHRASES_N4_200.map(row => {
       const [tag, art, romaji, jp, en, tl] = row.split("|");
       return { tag, art, romaji, jp, en, tl };
     });
 
     const GOJUON_ROWS = [
       "あ|a|Like 'a' in 'father' or Tagalog 'araw'.", "い|i|Like 'ee' in 'see' or Tagalog 'ikaw'.", "う|u|Like 'oo' in 'food', lips relaxed.", "え|e|Like 'e' in 'bed' or Tagalog 'eroplano'.", "お|o|Like 'o' in 'more' or Tagalog 'opo'.",
-      "か|ka|Like 'ka' in Tagalog 'kain'.", "き|ki|Like 'key' in English.", "く|ku|Like 'coo' in 'cool'.", "け|ke|Like 'ke' in 'kettle'.", "こ|ko|Like 'co' in 'coin'.",
+      "か|ka| Tagalog 'kain'.", "き|ki|Like 'key' in English.", "く|ku|Like 'coo' in 'cool'.", "け|ke|Like 'ke' in 'kettle'.", "こ|ko|Like 'co' in 'coin'.",
       "さ|sa|Like 'sa' in Tagalog 'salamat'.", "し|shi|Pronounced 'shi' (like 'she'), NOT 'si'.", "す|su|Like 'soo' in 'soon' (short sound).", "せ|se|Like 'se' in 'set'.", "そ|so|Like 'so' in 'soda'.",
-      "た|ta|Like 'ta' in Tagalog 'tayo'.", "ち|chi|Pronounced 'chi' (like 'cheese'), NOT 'ti'.", "つ|tsu|Like 'ts' in 'cats' + u.", "て|te|Like 'te' in 'ten'.", "と|to|Like 'to' in 'toy'.",
+      "た|ta|Like 'ta' in Tagalog 'tayo'.", "ち|chi|Pronounced 'chi' (like 'cheese'), NOT 'ti'.", "つ|tsu|Like 'ts' in 'cats' + u.", "て|te|Like 'te' in と|to|Like 'to' in 'toy'.",
       "な|na|Like 'na' in Tagalog 'nanay'.", "に|ni|Like 'nee' in 'need'.", "ぬ|nu|Like 'noo' in 'noodle'.", "ね|ne|Like 'ne' in 'net'.", "の|no|Like 'no' in 'note'.",
       "は|ha|Like 'ha' in 'happy' ('wa' as particle).", "ひ|hi|Like 'he' in 'heat'.", "ふ|fu|Soft 'fu'—blow air gently between lips.", "へ|he|Like 'he' in 'help' ('e' as particle).", "ほ|ho|Like 'ho' in 'hope'.",
-      "ま|ma|Like 'ma' in Tagalog 'mahal'.", "み|mi|Like 'me' in 'meet'.", "む|mu|Like 'moo' in 'moon'.", "め|me|Like 'me' in 'men'.", "も|mo|Like 'mo' in 'more'.",
+      "ま|ma|Like 'ma' in Tagalog 'mahal'.", "み|mi|Like 'me' in 'meet'.", "む|mu|Like '.", "め|me|Like 'me' in 'men'.", "も|mo|Like 'mo' in 'more'.",
       "や|ya|Like 'ya' in 'yard'.", "", "ゆ|yu|Like 'you' in English.", "", "よ|yo|Like 'yo' in 'yoga'.",
       "ら|ra|Light tongue tap (like Tagalog 'r').", "り|ri|Light tap 'ri'.", "る|ru|Light tap 'ru'.", "れ|re|Light tap 're'.", "ろ|ro|Light tap 'ro'.",
       "わ|wa|Like 'wa' in 'water' or Tagalog 'wala'.", "", "", "", "を|wo (o)|Pronounced 'o' (grammar particle).",
       "ん|n|Nasal 'n' sound at the end of a syllable."
     ];
-
-    const $ = id => document.getElementById(id);
+ $ = id => document.getElementById(id);
     let sb = null, sbPromise = null, phraseBank = [...BUILTIN_PHRASES];
     let quizMode = 'quick', quizQuestions = [], qIdx = 0, score = 0, answered = false, history = [], submitted = false;
     let selectedChar = { char: "あ", romaji: "a", tip: "Like 'a' in 'father' or Tagalog 'araw'." };
@@ -409,7 +423,7 @@
     const setBadge = (ok, txt) => {
       const b = $("sync-badge");
       b.textContent = txt;
-      b.className = `text-[11px] px-2.5 py-1 rounded-full font-medium text-white ${ok === true ? "bg-emerald-500/30" : ok === false ? "bg-rose-500/40" : "bg-white/20"}`;
+      b.className = `text-[11px] px-2.5 py-1 rounded-full font-medium text-white $k === true ? "bg-emerald-500/30" : ok === false ? "bg-rose-500/40" : "bg-white/20"}`;
     };
 
     function refreshCategoryFilter() {
@@ -424,14 +438,14 @@
 
     const updateCounts = () => {
       const pool = getFilteredPool();
-      $("header-subtitle").textContent = `Kaya mo 'yan! ${phraseBank.length} Daily Phrases`;
+      $("header-subtitle").textContent = `Kaya mo 'yan! ${phraseBank.length} N4 Phrases`;
       $("mode-btn-all").textContent = `🏆 All (${pool.length}Q)`;
     };
 
     const getFilteredPool = () => {
       const cat = $("category-filter")?.value || "ALL";
       const filtered = cat === "ALL" ? phraseBank : phraseBank.filter(p => p.tag === cat);
-      return filtered.length >= 4 ? filtered : phraseBank;
+      return filted.length >= 4 ? filtered : phraseBank;
     };
 
     const getClient = () => sb ? Promise.resolve(sb) : (sbPromise ||= (async () => {
@@ -443,24 +457,8 @@
       return sb;
     })());
 
-    async function syncPhrases() {
-      refreshCategoryFilter();
-      updateCounts();
-
-      const client = await getClient();
-      if (!client) return false;
-      const { data, error } = await client.from("phrases").select("tag,art,romaji,jp,en,tl").eq("is_active", true).order("id");
-      if (!error && Array.isArray(data) && data.length >= BUILTIN_PHRASES.length) {
-        phraseBank = data;
-        refreshCategoryFilter();
-        updateCounts();
-        return true;
-      }
-      return false;
-    }
-
     function speakJapanese(text) {
-      if (!("speechSynthesis" in window)) return;
+      if (!("speechSynthesindow)) return;
       try {
         speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -560,28 +558,26 @@
     }
 
     function showResults() {
-      $("quiz-active-card").classList.add("hidden");
+      $("quiz-active-card").clast.add("hidden");
       $("quiz-result-card").classList.remove("hidden");
       const total = quizQuestions.length, pct = Math.round((score / total) * 100);
       $("quiz-final-score").textContent = `${score} / ${total}`;
       $("quiz-final-percent").textContent = `${pct}%`;
-      $("quiz-result-badge").textContent = quizMode === "quick" ? "⚡ Quick Quiz (5Q)" : quizMode === "test" ? "🏅 Achievement Test (20Q)" : `🏆 Full ${total}Q Challenge`;
-      $("quiz-result-emoji").textContent = pct >= 80 ? "🎉" : pct >= 50 ? "👏" : "💪";
+      $("quiz-result-badge").textContent = quizMode === "quick" ? "⚡ N4 Quick (5Q)" : quizMode === "test" ? "🏅 N4 Test (20Q)" : `🏆 N4 Full ${total}Q`;
+      $("quiz-result-emoji").textContent = pct >= 80 ? "🎉" : pct >= 50 ? 💪";
       $("quiz-result-headline").textContent = pct >= 80 ? "Magaling! Amazing job!" : pct >= 50 ? "Good effort! Kaya mo 'yan!" : "Nice practice! Try again!";
 
       const btn = $("btn-send-result");
       btn.disabled = false; btn.classList.remove("opacity-60"); btn.innerHTML = "<span>📤</span> Send Result";
       $("send-status-label").textContent = "Ready to send";
       $("send-status-label").className = "text-[11px] font-semibold text-amber-600";
-      $("send-error-msg").classList.add("hidden");
-
-      $("quiz-review-list").innerHTML = history.map(x => `
+      $("send-error-msg").classList.add("hidden")     $("quiz-review-list").innerHTML = history.map(x => `
         <div class="p-2.5 rounded-xl border text-xs flex items-center justify-between ${x.ok ? "bg-emerald-50/60 border-emerald-200" : "bg-rose-50/60 border-rose-200"}">
           <div>
             <div class="font-bold text-slate-800">${x.ok ? "✅" : "❌"} ${x.romaji} <span class="jp-font font-normal text-slate-500">(${x.jp})</span></div>
             <div class="text-slate-600 mt-0.5">${x.en} • ${x.tl}</div>
           </div>
-          <button onclick="speakJapanese('${x.jp}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 active:scale-95">🔊</button>
+          <button on"speakJapanese('${x.jp}')" class="p-1.5 rounded-lg bg-white border border-slate-200 text-blue-600 active:scale-95">🔊</button>
         </div>`).join("");
     }
 
@@ -590,10 +586,10 @@
       const btn = $("btn-send-result"), status = $("send-status-label"), errBox = $("send-error-msg");
       btn.disabled = true; status.textContent = "Sending..."; errBox.classList.add("hidden");
 
-      const total = quizQuestions.length, payload = { mode: quizMode, score, total, percent: Math.round((score / total) * 100), created_at: new Date().toISOString() };
+      const total = quizQuestions.length, payload = { mode: quizMode, score, totalpercent: Math.round((score / total) * 100), created_at: new Date().toISOString() };
       try {
-        const local = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
-        localStorage.setItem("n5_study_logs", JSON.stringify([payload, ...local].slice(0, 50)));
+        const local = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify([payload, ...local].slice(0, 50)));
       } catch (_) {}
 
       try {
@@ -611,7 +607,7 @@
         toast("Progress saved to cloud!", "🎉");
       } catch (e) {
         submitted = false; btn.disabled = false;
-        btn.innerHTML = "<span>🔁</span> Retry Send to Cloud";
+        btn.innerHTML = "<span>🔁</span> Retry Se;
         status.textContent = "Cloud Sync Failed";
         status.className = "text-[11px] font-semibold text-rose-600";
         errBox.textContent = `Sync error (saved locally): ${e.message}`;
@@ -622,7 +618,7 @@
 
     async function loadProgressLogs() {
       const list = $("progress-list"), note = $("progress-source-note");
-      list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Loading logs...</p>';
+      list.innerHTML = '<p class="text-xs text-slate-400 text-center py-6ading logs...</p>';
       let logs = [], errMsg = null;
 
       try {
@@ -634,7 +630,7 @@
         note.textContent = `Synced with Supabase (${logs.length} cloud logs)`;
       } catch (e) {
         errMsg = e.message;
-        logs = JSON.parse(localStorage.getItem("n5_study_logs") || "[]");
+        logs = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || "[]");
         note.textContent = `Showing local backup (${errMsg})`;
       }
 
@@ -649,7 +645,7 @@
       list.innerHTML = logs.map(l => {
         const d = new Date(l.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
         const [txt, cls] = l.mode === "all" ? [`🏆 ${l.total}Q All`, "bg-indigo-100 text-indigo-700"] : l.mode === "test" ? ["🏅 20Q Test", "bg-emerald-100 text-emerald-700"] : ["⚡ 5Q Quiz", "bg-amber-100 text-amber-700"];
-        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+        return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100items-center justify-between">
           <div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${cls}">${txt}</span><div class="text-[11px] text-slate-400 mt-1">${d}</div></div>
           <div class="text-right"><div class="text-sm font-extrabold text-slate-800">${l.score} / ${l.total}</div><div class="text-xs font-semibold text-indigo-600">${l.percent}%</div></div>
         </div>`;
@@ -685,18 +681,18 @@
 
     function toast(msg, icon = "✨", bg = "bg-emerald-600") {
       $("toast-msg").textContent = msg; $("toast-icon").textContent = icon;
-      $("toast-inner").className = `${bg} text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap`;
+      $("toast-inner").className =${bg} text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap`;
       $("toast").classList.remove("hidden");
       setTimeout(() => $("toast").classList.add("hidden"), 2500);
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
+    window.addEventListener("DOMContentLoaded", () => {
       renderGojuon();
       refreshCategoryFilter();
       startNewQuiz();
-      const updated = await syncPhrases();
-      if (updated && !answered && qIdx === 0 && score === 0) startNewQuiz();
+      getClient();
     });
   </script>
 </body>
 </html>
+
