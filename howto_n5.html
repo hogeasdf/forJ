@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JLPT N5 Guide from Pampanga v4 (Life in Japan Illustrated Edition)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .jp { font-family: "Noto Sans JP", sans-serif; }
+    .chk-item input:checked + .chk-box {
+      background-color: #10b981;
+      border-color: #10b981;
+      color: white;
+    }
+    .chk-item input:checked ~ .chk-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    /* Language Display Modes */
+    body.lang-en .tl { display: none !important; }
+    body.lang-tl .en { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col pb-24 lang-both">
+
+  <!-- Header with Language Switcher -->
+  <header class="bg-gradient-to-r from-indigo-700 via-blue-700 to-sky-600 text-white px-4 py-3.5 shadow-md sticky top-0 z-30">
+    <div class="max-w-md mx-auto space-y-2.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-lg">🇯🇵</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">Pampanga ➔ Manila</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/30 text-amber-100 px-2 py-0.5 rounded-full">JLPT N5</span>
+          </div>
+          <h1 class="text-base font-extrabold tracking-tight mt-1 leading-snug">
+            <span class="en block">JLPT N5 Guide: From Pampanga to Exam Day</span>
+            <span class="tl block text-blue-100 font-bold text-xs mt-0.5">Gabay sa JLPT N5: Mula Pampanga Hanggang Exam Day</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Language Mode Toggle Bar -->
+      <div class="bg-white/15 p-1 rounded-xl grid grid-cols-3 gap-1 text-[11px] font-bold">
+        <button onclick="setLang('both')" id="lbtn-both" class="lang-btn py-1.5 px-2 rounded-lg bg-white text-indigo-800 shadow-2xs transition">
+          🌐 EN + TL
+        </button>
+        <button onclick="setLang('en')" id="lbtn-en" class="lang-btn py-1.5 px-2 rounded-lg text-white/90 hover:bg-white/10 transition">
+          🇺🇸 English Only
+        </button>
+        <button onclick="setLang('tl')" id="lbtn-tl" class="lang-btn py-1.5 px-2 rounded-lg text-white/90 hover:bg-white/10 transition">
+          🇵🇭 Tagalog Lang
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 space-y-4">
+
+    <!-- Illustrated Hero Motivation Card -->
+    <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 border border-amber-200/80 rounded-2xl p-4 shadow-2xs relative overflow-hidden">
+      <div class="flex items-center gap-3.5">
+        <!-- Custom SVG Illustration: Cheerful Mount Fuji & Sakura Goal -->
+        <div class="w-20 h-20 rounded-2xl bg-white/90 border border-amber-200/70 shadow-2xs flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 100 100" class="w-16 h-16">
+            <circle cx="76" cy="24" r="12" fill="#FDE047" />
+            <path d="M12 82 L44 30 Q50 22 56 30 L88 82 Z" fill="#3B82F6" />
+            <path d="M36 43 L44 30 Q50 22 56 30 L64 43 L56 39 L50 45 L44 39 Z" fill="#FFFFFF" />
+            <circle cx="22" cy="30" r="5" fill="#F9A8D4" />
+            <circle cx="28" cy="24" r="4" fill="#F472B6" />
+            <circle cx="82" cy="48" r="5" fill="#F9A8D4" />
+            <rect x="28" y="68" width="44" height="18" rx="6" fill="#10B981" />
+            <text x="50" y="80" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">N5 PASS!</text>
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-600 bg-rose-100/80 px-2 py-0.5 rounded-full">
+            <span>🌸</span>
+            <span class="en">You've got this!</span>
+            <span class="tl">Kaya mo 'yan!</span>
+          </div>
+          <p class="text-sm font-extrabold text-slate-900 leading-snug">
+            <span class="en block">Your Step-by-Step Road to JLPT N5</span>
+            <span class="tl block text-amber-950">Ang Iyong Kumpletong Gabay sa JLPT N5</span>
+          </p>
+          <p class="en text-[11px] text-slate-700 leading-relaxed">
+            Every 10 minutes of practice brings you closer to passing in Manila and opening new doors for Japan!
+          </p>
+          <p class="tl text-[11px] text-amber-900/90 leading-relaxed">
+            Bawat 10 minutong pag-aaral araw-araw ay hakbang palapit sa iyong JLPT N5 Certificate!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: EXAM INFO & SCHEDULE -->
+    <section id="sec-overview" class="tab-sec space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base font-bold">1</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">JLPT N5 Overview (Manila Test Site)</span>
+              <span class="tl block text-indigo-700 text-sm">Impormasyon sa JLPT N5 (Manila Test Site)</span>
+            </h2>
+          </div>
+        </div>
+        <p class="en text-xs text-slate-700 leading-relaxed">
+          For residents of <strong>Mabalacat / Dau / Angeles (Pampanga)</strong>, <strong>Manila (Metro Manila)</strong> is the nearest official test site managed by <strong>The Japan Foundation, Manila (JFMO)</strong>.
+        </p>
+        <p class="tl text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+          🇵🇭 Para sa mga taga-<strong>Mabalacat / Dau / Angeles (Pampanga)</strong>, sa <strong>Manila (Metro Manila)</strong> ang pinakamalapit na opisyal na exam site na pinamamahalaan ng <strong>The Japan Foundation, Manila (JFMO)</strong>.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
+            <div class="text-[11px] font-bold text-blue-700">
+              <span class="en">📍 Test Site</span>
+              <span class="tl">📍 Lugar ng Exam</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800 mt-0.5">Manila (NCR)</div>
+            <div class="en text-[11px] text-slate-500 mt-0.5">Select "Manila" on portal</div>
+            <div class="tl text-[11px] text-slate-600 mt-0.5">Piliin ang "Manila" sa form</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
+            <div class="text-[11px] font-bold text-emerald-700">
+              <span class="en">💰 Exam Fee (N5)</span>
+              <span class="tl">💰 Bayad sa Exam (N5)</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-800 mt-0.5">~₱1,500 – ₱1,800</div>
+            <div class="en text-[11px] text-slate-500 mt-0.5">GCash / Maya / Card</div>
+            <div class="tl text-[11px] text-slate-600 mt-0.5">Online payment (GCash/Maya)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Schedule -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base font-bold">📅</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">Twice-a-Year Exam Dates</span>
+              <span class="tl block text-amber-800 text-sm">Dalawang Beses Kada Taon ang Exam</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/40">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-indigo-800">
+                <span class="en">☀️ July Exam (1st Sunday of July)</span>
+                <span class="tl">☀️ Exam sa Hulyo (Unang Linggo ng July)</span>
+              </span>
+            </div>
+            <ul class="mt-2 space-y-1 text-xs text-slate-700">
+              <li>
+                <span class="en">• <strong>Online Registration:</strong> Mid-March to Early April</span>
+                <span class="tl">• <strong>Online Registration:</strong> Kalagitnaan ng March hanggang unang bahagi ng April</span>
+              </li>
+              <li>
+                <span class="en">• <strong>Online Score Release:</strong> Late August</span>
+                <span class="tl">• <strong>Labas ng Resulta Online:</strong> Huling bahagi ng August</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-sky-100 bg-sky-50/40">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-800">
+                <span class="en">🎄 December Exam (1st Sunday of Dec)</span>
+                <span class="tl">🎄 Exam sa Disyembre (Unang Linggo ng Dec)</span>
+              </span>
+            </div>
+            <ul class="mt-2 space-y-1 text-xs text-slate-700">
+              <li>
+                <span class="en">• <strong>Online Registration:</strong> Mid-August to Early September</span>
+                <span class="tl">• <strong>Online Registration:</strong> Kalagitnaan ng August hanggang unang bahagi ng September</span>
+              </li>
+              <li>
+                <span class="en">• <strong>Online Score Release:</strong> Late January</span>
+                <span class="tl">• <strong>Labas ng Resulta Online:</strong> Huling bahagi ng January</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200/80 text-xs text-rose-900 space-y-1">
+          <p class="en"><strong>⚠️ Manila Slot Warning:</strong> Manila has the highest demand in the Philippines—N5 slots often run out within days! Follow <em>The Japan Foundation, Manila</em> on Facebook and register on Day 1.</p>
+          <p class="tl text-rose-950"><strong>⚠️ Paalala sa Slots sa Manila:</strong> Pinakamabilis maubos ang slots sa Manila (minsan ilang araw lang puno na)! I-follow ang <em>The Japan Foundation, Manila</em> sa Facebook at mag-register agad sa unang araw.</p>
+        </div>
+      </div>
+
+      <!-- Exam Structure & Passing Score -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base font-bold">📝</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">Test Sections & Passing Score</span>
+              <span class="tl block text-emerald-800 text-sm">Mga Bahagi ng Exam at Passing Score</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex justify-between items-center gap-2">
+            <div>
+              <div class="font-bold text-slate-800">
+                <span class="en">1. Vocabulary (<span class="jp">文字・語彙</span>)</span>
+                <span class="tl">1. Talasalitaan / Vocabulary (<span class="jp">文字・語彙</span>)</span>
+              </div>
+              <div class="en text-slate-500">Hiragana, Katakana, basic Kanji & words</div>
+              <div class="tl text-slate-600">Hiragana, Katakana, basic Kanji at mga salita</div>
+            </div>
+            <span class="font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">20 mins</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex justify-between items-center gap-2">
+            <div>
+              <div class="font-bold text-slate-800">
+                <span class="en">2. Grammar & Reading (<span class="jp">文法・読解</span>)</span>
+                <span class="tl">2. Gramatika at Pagbasa (<span class="jp">文法・読解</span>)</span>
+              </div>
+              <div class="en text-slate-500">Particles, sentence patterns & short texts</div>
+              <div class="tl text-slate-600">Particles, sentence patterns at maiikling talata</div>
+            </div>
+            <span class="font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">40 mins</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex justify-between items-center gap-2">
+            <div>
+              <div class="font-bold text-slate-800">
+                <span class="en">3. Listening (<span class="jp">聴解</span>)</span>
+                <span class="tl">3. Pakikinig / Listening (<span class="jp">聴解</span>)</span>
+              </div>
+              <div class="en text-slate-500">Short daily conversations (played once!)</div>
+              <div class="tl text-slate-600">Maiikling usapan (isang beses lang pinapatugtog!)</div>
+            </div>
+            <span class="font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">30 mins</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
+          <div class="font-extrabold text-emerald-900">
+            <span class="en">🎯 Passing Rule:</span>
+            <span class="tl">🎯 Paraan ng Pagpasa:</span>
+          </div>
+          <p class="en text-emerald-900">• <strong>Total Score:</strong> At least <strong>80 / 180 points</strong> (45%)</p>
+          <p class="en text-emerald-900">• <strong>Section Minimum:</strong> At least <strong>19 / 60</strong> in Listening AND <strong>38 / 120</strong> in Language Knowledge + Reading.</p>
+          <p class="tl text-emerald-950">• <strong>Kabuuang Score:</strong> Kailangang umabot sa <strong>80 / 180 points</strong> (45%).</p>
+          <p class="tl text-emerald-950">• <strong>Minimum sa Bawat Bahagi:</strong> Hindi bababa sa <strong>19 / 60</strong> sa Listening AT <strong>38 / 120</strong> sa Vocabulary + Grammar/Reading.</p>
+        </div>
+      </div>
+
+      <!-- Illustrated Motivation Card: Gateway to Japan -->
+      <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 rounded-2xl p-4 border border-rose-200/70 flex items-center gap-3.5">
+        <div class="w-16 h-16 rounded-2xl bg-white/90 border border-rose-100 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 80 80" class="w-14 h-14">
+            <!-- Torii Gate -->
+            <path d="M10 22 Q40 28 70 22 L68 28 Q40 33 12 28 Z" fill="#DC2626" />
+            <rect x="16" y="34" width="48" height="5" rx="1" fill="#EF4444" />
+            <rect x="37" y="27" width="6" height="8" fill="#1E293B" />
+            <rect x="22" y="26" width="6" height="42" fill="#DC2626" />
+            <rect x="52" y="26" width="6" height="42" fill="#DC2626" />
+            <rect x="19" y="64" width="12" height="5" rx="1" fill="#334155" />
+            <rect x="49" y="64" width="12" height="5" rx="1" fill="#334155" />
+          </svg>
+        </div>
+        <div class="space-y-1 text-xs">
+          <div class="font-extrabold text-rose-900">
+            <span class="en">⛩️ N5 is Your First Gate to Japan!</span>
+            <span class="tl">⛩️ Ang N5 ang Unang Pintuan Mo Patungong Japan!</span>
+          </div>
+          <p class="en text-slate-700 leading-relaxed">Passing N5 builds your confidence for travel, daily life, and future opportunities in Japan.</p>
+          <p class="tl text-slate-700 leading-relaxed">Ang pagpasa sa N5 ang magbibigay sa iyo ng kumpiyansa para sa pagbiyahe, pamumuhay, at trabaho sa Japan.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: FASTEST PASS HACKS & STUDY LINKS -->
+    <section id="sec-study" class="tab-sec hidden space-y-4">
+      <!-- Fastest Method Banner with SVG Illustration -->
+      <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+        <div class="w-16 h-16 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 80 80" class="w-14 h-14">
+            <path d="M44 10 L22 44 H40 L34 70 L58 36 H40 Z" fill="#FDE047" stroke="#FEF08A" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+            <span class="en">Fast-Track Strategy</span>
+            <span class="tl">Mabilis na Diskarte</span>
+          </span>
+          <h2 class="text-base font-extrabold mt-1">
+            <span class="en block">Fastest Way to Pass JLPT N5</span>
+            <span class="tl block text-blue-100 text-sm">Pinakamabilis na Paraan para Makapasa sa N5</span>
+          </h2>
+        </div>
+      </div>
+
+      <!-- 4 Speed Hacks -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1 text-xs">
+          <div class="font-extrabold text-amber-950">
+            <span class="en">⚡ Rule 1: Drop Romaji in Week 1–2!</span>
+            <span class="tl">⚡ Rule 1: Tanggalin ang Romaji sa Unang 1–2 Linggo!</span>
+          </div>
+          <p class="en text-slate-700 leading-relaxed">
+            There is <strong>ZERO Romaji</strong> on the real JLPT N5 exam. Memorize Hiragana & Katakana first so your brain reads Japanese directly without translating letters.
+          </p>
+          <p class="tl text-amber-950 leading-relaxed">
+            <strong>Walang Romaji sa actual exam!</strong> Kabisaduhin agad ang Hiragana at Katakana sa unang 1–2 linggo para diretsong makabasa ng Japanese nang hindi nagta-translate ng letra.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-1 text-xs">
+          <div class="font-extrabold text-indigo-950">
+            <span class="en">⚡ Rule 2: 15 Mins Daily + Audio Shadowing</span>
+            <span class="tl">⚡ Rule 2: 15 Minuto Araw-araw + Pakikinig at Pag-ulit</span>
+          </div>
+          <p class="en text-slate-700 leading-relaxed">
+            Studying 15–20 minutes <strong>every day</strong> beats 3 hours once a week. Always press <strong>🔊 Listen</strong> on your N5 Starter App and repeat out loud—this trains your ears for the Listening section at the same time!
+          </p>
+          <p class="tl text-indigo-950 leading-relaxed">
+            Mas epektibo ang 15–20 minuto <strong>araw-araw</strong> kaysa 3 oras nang isang beses lang sa isang linggo. Laging pindutin ang <strong>🔊 Listen</strong> sa iyong N5 Starter App at ulitin nang malakas para masanay agad ang tenga mo sa Listening!
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1 text-xs">
+          <div class="font-extrabold text-sky-950">
+            <span class="en">⚡ Rule 3: Focus on High-Score Grammar & ~100 Kanji</span>
+            <span class="tl">⚡ Rule 3: Mag-focus sa Madalas Lumabas na Grammar at ~100 Kanji</span>
+          </div>
+          <p class="en text-slate-700 leading-relaxed">
+            Don't waste time memorizing rare words. Master the core particles (<span class="jp">は・が・を・に・で・へ・と・から・まで</span>), question words (<span class="jp">何・どこ・いつ・だれ・いくら</span>), and ~100 basic N5 Kanji (numbers, days, time, directions).
+          </p>
+          <p class="tl text-sky-950 leading-relaxed">
+            Huwag magsayang ng oras sa mga bihirang salita. Unahin ang core particles (<span class="jp">は・が・を・に・で・へ・と・から・まで</span>), question words (<span class="jp">何・どこ・いつ・だれ・いくら</span>), at ~100 basic N5 Kanji (numero, araw, oras, direksyon).
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1 text-xs">
+          <div class="font-extrabold text-emerald-950">
+            <span class="en">⚡ Rule 4: Take 3 Timed Mock Exams Before Test Day</span>
+            <span class="tl">⚡ Rule 4: Mag-sagot ng 3 Sample Exams na May Timer</span>
+          </div>
+          <p class="en text-slate-700 leading-relaxed">
+            In the final 3 weeks, take full official sample tests with a strict timer. In JLPT Listening, <strong>the audio plays ONLY ONCE</strong>—practice staying calm and marking your answer immediately!
+          </p>
+          <p class="tl text-emerald-950 leading-relaxed">
+            Sa huling 3 linggo bago ang exam, mag-practice ng 3 full sample tests na may timer. Tandaan: sa JLPT Listening, <strong>isang beses lang pinapatugtog ang audio</strong>—sanayin ang sarili na maging kalmado at sumagot agad!
+          </p>
+        </div>
+      </div>
+
+      <!-- Useful Links Collection -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">🔗</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">Helpful Links for N5 Passers</span>
+              <span class="tl block text-blue-700 text-sm">Mga Kapaki-pakinabang na Links para sa N5</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <a href="https://jlpt-apply.jfmo.org.ph/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-indigo-700">
+              <span>1. JLPT Philippines Online Registration Portal</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Official application & Test Voucher download site by JF Manila.</p>
+            <p class="tl text-slate-600 mt-0.5">Opisyal na portal para sa online registration at pag-download ng Test Voucher.</p>
+          </a>
+
+          <a href="https://jfmo.org.ph/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-indigo-700">
+              <span>2. The Japan Foundation, Manila (Official Site)</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Official announcements on registration dates, fees, and Manila venues.</p>
+            <p class="tl text-slate-600 mt-0.5">Opisyal na anunsyo ng petsa ng exam, bayad, at venues sa Manila.</p>
+          </a>
+
+          <a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-emerald-700">
+              <span>3. Official JLPT N5 Sample Questions & Audio</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Free official N5 practice workbook PDF + real listening MP3 files.</p>
+            <p class="tl text-slate-600 mt-0.5">Libreng opisyal na sample exam questions at listening audio MP3 mula sa JLPT.</p>
+          </a>
+
+          <a href="https://minato-jf.jp/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-sky-700">
+              <span>4. JF Japanese e-Learning "Minato" (Free Courses)</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Free interactive A1/N5 self-study courses made by The Japan Foundation.</p>
+            <p class="tl text-slate-600 mt-0.5">Libreng online self-study courses mula mismo sa The Japan Foundation.</p>
+          </a>
+
+          <a href="https://www.nhk.or.jp/lesson/en/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-amber-700">
+              <span>5. NHK World "Easy Japanese" Audio Lessons</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Short, fun audio dramas and Kana charts great for daily listening practice.</p>
+            <p class="tl text-slate-600 mt-0.5">Maiikling audio lessons at Hiragana/Katakana charts para sa daily listening practice.</p>
+          </a>
+
+          <a href="https://jisho.org/" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200/80 transition">
+            <div class="flex items-center justify-between font-bold text-slate-800">
+              <span>6. Jisho.org (Japanese-English Dictionary)</span>
+              <span>↗</span>
+            </div>
+            <p class="en text-slate-600 mt-0.5">Fast dictionary showing JLPT level tags (JLPT N5), Kanji stroke order, and examples.</p>
+            <p class="tl text-slate-600 mt-0.5">Mabilis na dictionary kung saan makikita kung JLPT N5 ang salita at kung paano isulat ang Kanji.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DAU TO MANILA TRAVEL & CHECKLIST -->
+    <section id="sec-travel" class="tab-sec hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">🚌</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">Dau / SM Clark ➔ Manila Routes</span>
+              <span class="tl block text-indigo-700 text-sm">Biyahe Mula Dau / SM Clark Papuntang Manila</span>
+            </h2>
+          </div>
+        </div>
+
+        <p class="en text-xs text-slate-700 leading-relaxed">
+          Metro Manila JLPT venues are typically assigned in <strong>Quezon City</strong> (Katipunan / Diliman / EDSA), <strong>Manila City</strong> (U-Belt / Intramuros / Taft), or <strong>Makati</strong>.
+        </p>
+        <p class="tl text-xs text-slate-700 leading-relaxed">
+          Karaniwang ginaganap ang JLPT sa <strong>Quezon City</strong> (Katipunan / Diliman / EDSA), <strong>Manila City</strong> (U-Belt / Intramuros / Taft), o <strong>Makati</strong>. Tingnan ang iyong Test Voucher 2–3 linggo bago ang exam para makita ang eksaktong school venue.
+        </p>
+
+        <div class="space-y-2.5">
+          <div class="p-3 rounded-xl border border-blue-100 bg-blue-50/40 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-blue-900">Route A: Dau Terminal ➔ Cubao (QC)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">~1.5 – 2 hrs</span>
+            </div>
+            <p class="en text-slate-700">Victory Liner, Five Star, Genesis, Solid North (24/7). Best for <strong>Quezon City</strong> venues (connect via LRT-2, MRT-3, or Grab).</p>
+            <p class="tl text-slate-700">Victory Liner, Five Star, Genesis, Solid North (24/7). Pinakamabilis kung sa <strong>Quezon City</strong> ang venue mo (sumakay ng LRT-2, MRT-3, o Grab mula Cubao).</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-sky-900">Route B: Dau Terminal ➔ Avenida / Sampaloc / Pasay</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">~2 – 2.5 hrs</span>
+            </div>
+            <p class="en text-slate-700">Philippine Rabbit, Victory Liner, Genesis. Best for <strong>Manila City</strong> (U-Belt / Taft) or <strong>Makati</strong> venues.</p>
+            <p class="tl text-slate-700">Philippine Rabbit, Victory Liner, Genesis. Mas malapit kung sa <strong>Manila City</strong> (U-Belt / Taft) o <strong>Makati</strong> ang school assignment mo.</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-indigo-100 bg-indigo-50/40 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-indigo-900">Route C: SM City Clark P2P ➔ Trinoma (North EDSA)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">~1.5 – 2 hrs</span>
+            </div>
+            <p class="en text-slate-700">Genesis P2P direct to Trinoma—easy MRT-3 or Grab connection to QC venues.</p>
+            <p class="tl text-slate-700">Komportableng Genesis P2P bus mula SM Clark diretso sa Trinoma (North EDSA)—madaling sumakay ng MRT-3 o Grab papuntang Quezon City.</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs space-y-1">
+          <div class="font-extrabold text-emerald-900">
+            <span class="en">💡 Overnight vs. Same-Day Tip:</span>
+            <span class="tl">💡 Mag-Overnight o Bumyahe sa Araw Mismo ng Exam?</span>
+          </div>
+          <p class="en text-slate-700">• <strong>Best:</strong> Stay overnight near the Manila venue on Saturday night for zero traffic stress.</p>
+          <p class="en text-slate-700">• <strong>Same-Day Sunday:</strong> Leave Dau Terminal by <strong>4:30 – 5:00 AM</strong> so you arrive 45–60 mins before assembly.</p>
+          <p class="tl text-emerald-950">• <strong>Pinakarekomendado:</strong> Bumyahe na ng Sabado ng hapon at mag-overnight malapit sa venue para presko ang isip at walang kaba sa traffic.</p>
+          <p class="tl text-emerald-950">• <strong>Kung Linggo ng Umaga Babyahe:</strong> Umalis sa Dau Terminal nang <strong>4:30 – 5:00 AM</strong> para dumating nang 45–60 minuto bago ang assembly.</p>
+        </div>
+      </div>
+
+      <!-- Exam Day Checklist -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">🎒 Exam Day Bag Checklist</span>
+              <span class="tl block text-indigo-700 text-sm">🎒 Mga Dadalhin sa Araw ng Exam (I-tap para i-check)</span>
+            </h2>
+          </div>
+          <button onclick="resetChecklist()" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Reset</button>
+        </div>
+
+        <div id="checklist-box" class="space-y-2">
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">Printed Test Voucher (A4)</div>
+              <div class="tl font-bold text-slate-800">Naka-print na Test Voucher (A4)</div>
+            </div>
+          </label>
+
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">Original Valid Photo ID (same as registered)</div>
+              <div class="tl font-bold text-slate-800">Orihinal na Valid ID na ginamit sa online registration</div>
+            </div>
+          </label>
+
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">3–4 Sharpened No. 2 / HB Wooden Pencils + Eraser (NO Ballpens!)</div>
+              <div class="tl font-bold text-slate-800">3–4 na tasadong Lapis (No. 2 / HB) at pambura (Bawal ang ballpen!)</div>
+            </div>
+          </label>
+
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">Analog Watch (NO Smartwatch!)</div>
+              <div class="tl font-bold text-slate-800">Ordinaryong relo (Bawal ang smartwatch o relong may alarm)</div>
+            </div>
+          </label>
+
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">Jacket (Bus & Exam Room Aircon) + Water & Snack</div>
+              <div class="tl font-bold text-slate-800">Jacket (malamig ang aircon sa bus at exam room), tubig at meryenda</div>
+            </div>
+          </label>
+
+          <label class="chk-item flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+            <input type="checkbox" class="hidden" onchange="saveChecks()">
+            <span class="chk-box w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+            <div class="chk-text text-xs">
+              <div class="en font-bold text-slate-800">Cash + Beep Card / GCash for Dau–Manila Fare</div>
+              <div class="tl font-bold text-slate-800">Cash at pang-pamasahe mula Dau hanggang Manila venue</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AFTER PASSING N5 ROADMAP -->
+    <section id="sec-future" class="tab-sec hidden space-y-4">
+      <!-- Illustrated Future Vision Card -->
+      <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-600 text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+        <div class="w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 100 100" class="w-16 h-16">
+            <path d="M16 62 L84 34 L66 64 L52 54 L42 66 L40 52 Z" fill="#FFFFFF" />
+            <path d="M40 52 L84 34 L52 54 Z" fill="#BAE6FD" />
+            <circle cx="24" cy="28" r="4" fill="#FDE047" />
+            <circle cx="76" cy="72" r="5" fill="#FDE047" />
+            <path d="M18 80 Q50 72 82 80" stroke="#FEF08A" stroke-width="3" fill="none" stroke-dasharray="5 4" />
+          </svg>
+        </div>
+        <div class="space-y-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
+            <span class="en">Next Level Unlocked!</span>
+            <span class="tl">Bagong Yugto!</span>
+          </span>
+          <h2 class="text-base font-extrabold leading-snug">
+            <span class="en block">What Happens After You Pass JLPT N5?</span>
+            <span class="tl block text-emerald-50 text-sm">Mga Susunod na Hakbang Pagkatapos Makapasa sa N5</span>
+          </h2>
+        </div>
+      </div>
+
+
+      <!-- Visual Life in Japan Gallery (4 Illustrated Scenes) -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">🗾</span>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">
+              <span class="en block">Imagine Your Life in Japan ✨</span>
+              <span class="tl block text-rose-700 text-sm">Isipin ang Buhay Mo sa Japan ✨</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Scene 1: Japanese Train & Station -->
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-sky-50 to-blue-50/70 border border-sky-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16">
+              <rect x="6" y="8" width="108" height="54" rx="10" fill="#E0F2FE" />
+              <!-- Overhead wire & pole -->
+              <line x1="18" y1="12" x2="18" y2="56" stroke="#64748B" stroke-width="2.5" />
+              <line x1="8" y1="18" x2="112" y2="18" stroke="#94A3B8" stroke-width="1.5" />
+              <!-- Station sign -->
+              <rect x="24" y="22" width="32" height="12" rx="2" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+              <rect x="24" y="27" width="32" height="3" fill="#10B981" />
+              <!-- Japanese Train -->
+              <path d="M56 54 L64 32 Q67 28 74 28 H108 V54 Z" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2" />
+              <path d="M58 46 H108 V50 H57 Z" fill="#2563EB" />
+              <rect x="67" y="33" width="12" height="9" rx="2" fill="#38BDF8" />
+              <rect x="83" y="33" width="10" height="9" rx="2" fill="#93C5FD" />
+              <rect x="96" y="33" width="9" height="9" rx="2" fill="#93C5FD" />
+              <circle cx="63" cy="51" r="2" fill="#FACC15" />
+              <!-- Platform -->
+              <rect x="6" y="54" width="108" height="10" rx="3" fill="#CBD5E1" />
+              <line x1="6" y1="56" x2="114" y2="56" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-sky-950">
+              <span class="en">Riding Trains Easily</span>
+              <span class="tl">Pagsakay sa Train</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Read station names & ride Tokyo/Yokohama trains confidently!</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Makakabasa ng station signs at makakasakay nang mag-isa!</p>
+          </div>
+
+          <!-- Scene 2: Ramen & Japanese Food -->
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-amber-50 to-orange-50/70 border border-amber-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#FEF3C7" />
+              <!-- Steam -->
+              <path d="M46 24 Q43 18 47 13" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M60 22 Q57 16 61 11" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <path d="M74 24 Q71 18 75 13" stroke="#F59E0B" stroke-width="2" fill="none" stroke-linecap="round" />
+              <!-- Chopsticks -->
+              <line x1="34" y1="26" x2="92" y2="21" stroke="#92400E" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="34" y1="30" x2="92" y2="27" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Toppings -->
+              <ellipse cx="52" cy="36" rx="9" ry="5" fill="#FDE047" />
+              <circle cx="52" cy="36" r="3" fill="#F97316" />
+              <circle cx="69" cy="35" r="5" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.5" />
+              <rect x="74" y="29" width="8" height="9" rx="1" fill="#1E293B" />
+              <!-- Ramen Bowl -->
+              <path d="M34 37 H86 L78 57 Q60 63 42 57 Z" fill="#DC2626" />
+              <rect x="34" y="37" width="52" height="4" fill="#FACC15" />
+              <rect x="48" y="58" width="24" height="4" rx="1" fill="#991B1B" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-amber-950">
+              <span class="en">Ordering Delicious Food</span>
+              <span class="tl">Pag-order ng Pagkain</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Order ramen, sushi & café meals in natural Japanese!</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Maka-order ng ramen at paboritong pagkain nang direkta!</p>
+          </div>
+
+          <!-- Scene 3: Cozy Japanese Neighborhood & Seasons -->
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-rose-50 to-pink-50/70 border border-rose-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#FFE4E6" />
+              <!-- Japanese House / Apartment -->
+              <polygon points="36,36 60,20 84,36" fill="#334155" />
+              <rect x="42" y="36" width="36" height="24" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="48" y="42" width="10" height="10" rx="1" fill="#FDE047" stroke="#94A3B8" stroke-width="1" />
+              <rect x="63" y="44" width="9" height="16" fill="#92400E" />
+              <!-- Sakura Tree -->
+              <rect x="22" y="44" width="4" height="16" fill="#78350F" />
+              <circle cx="24" cy="36" r="11" fill="#F472B6" />
+              <circle cx="17" cy="40" r="7" fill="#F9A8D4" />
+              <circle cx="31" cy="40" r="7" fill="#FBCFE8" />
+              <!-- Falling Petals -->
+              <circle cx="94" cy="24" r="2.5" fill="#F472B6" />
+              <circle cx="100" cy="36" r="2" fill="#EC4899" />
+              <circle cx="91" cy="46" r="2.5" fill="#F9A8D4" />
+              <rect x="6" y="60" width="108" height="6" rx="3" fill="#86EFAC" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-rose-950">
+              <span class="en">4 Seasons & Daily Life</span>
+              <span class="tl">4 Seasons at Buhay-Araw-araw</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Enjoy spring cherry blossoms, summer festivals & autumn leaves!</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Mararanasan ang sakura sa spring at magagandang seasons!</p>
+          </div>
+
+          <!-- Scene 4: Japanese Friends & Conversation -->
+          <div class="p-3 rounded-2xl bg-gradient-to-b from-emerald-50 to-teal-50/70 border border-emerald-100 flex flex-col items-center text-center space-y-1.5">
+            <svg viewBox="0 0 120 80" class="w-full h-16">
+              <rect x="6" y="8" width="108" height="58" rx="10" fill="#ECFDF5" />
+              <!-- Speech Bubbles -->
+              <rect x="18" y="14" width="38" height="16" rx="8" fill="#FFFFFF" stroke="#10B981" stroke-width="1.5" />
+              <text x="37" y="25" text-anchor="middle" fill="#065F46" font-size="8" font-weight="bold">こんにちは!</text>
+              <rect x="64" y="18" width="38" height="16" rx="8" fill="#3B82F6" />
+              <text x="83" y="29" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="bold">ありがとう!</text>
+              <!-- Person 1 -->
+              <circle cx="38" cy="43" r="8" fill="#FDBA74" />
+              <path d="M26 64 Q38 52 50 64 Z" fill="#EC4899" />
+              <!-- Person 2 -->
+              <circle cx="82" cy="43" r="8" fill="#FED7AA" />
+              <path d="M70 64 Q82 52 94 64 Z" fill="#2563EB" />
+              <!-- Heart between them -->
+              <path d="M60 46 C57 42 52 44 54 49 L60 55 L66 49 C68 44 63 42 60 46 Z" fill="#F43F5E" />
+            </svg>
+            <div class="text-[11px] font-extrabold text-emerald-950">
+              <span class="en">Warm Conversations</span>
+              <span class="tl">Masayang Kwentuhan</span>
+            </div>
+            <p class="en text-[10px] text-slate-600 leading-tight">Chat, laugh, and connect heart-to-heart in Japanese!</p>
+            <p class="tl text-[10px] text-slate-600 leading-tight">Makipagkwentuhan at makipagkaibigan sa Japanese!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roadmap Milestones -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100 space-y-4">
+        <div class="border-l-4 border-emerald-500 pl-3.5 py-1 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">
+            <span class="en">Milestone 1 • Immediately After Passing</span>
+            <span class="tl">Milestone 1 • Pagkatapos Makapasa</span>
+          </span>
+          <h3 class="text-sm font-bold text-slate-900">
+            <span class="en">🏆 Receive Your Official JLPT Certificate</span>
+            <span class="tl">🏆 Tanggapin ang Iyong Opisyal na JLPT Certificate</span>
+          </h3>
+          <p class="en text-xs text-slate-700 leading-relaxed">
+            Your official certificate never expires! You can proudly add <strong>JLPT N5 Certified</strong> to your resume/CV—it proves your dedication, discipline, and ability to communicate in basic Japanese.
+          </p>
+          <p class="tl text-xs text-slate-700 leading-relaxed">
+            Hindi nag-e-expire ang JLPT Certificate! Pwede mo na itong ilagay sa iyong resume/CV bilang patunay ng iyong sipag at kakayahang makipag-usap sa basic Japanese.
+          </p>
+        </div>
+
+        <div class="border-l-4 border-indigo-600 pl-3.5 py-1 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">
+            <span class="en">Milestone 2 • 6 Months Later (Next Exam)</span>
+            <span class="tl">Milestone 2 • Pagkalipas ng 6 na Buwan</span>
+          </span>
+          <h3 class="text-sm font-bold text-slate-900">
+            <span class="en">🚀 Step Up to JLPT N4 (Your Next Goal!)</span>
+            <span class="tl">🚀 Umakyat sa JLPT N4 (Susunod Mong Goal!)</span>
+          </h3>
+          <p class="en text-xs text-slate-700 leading-relaxed">
+            Once you pass N5, you already know 50% of the foundation needed for <strong>JLPT N4</strong>! Using your <strong>Nihongo N4 Starter App (200 Phrases)</strong>, you can smoothly level up to everyday conversational Japanese in 6 months.
+          </p>
+          <p class="tl text-xs text-slate-700 leading-relaxed">
+            Kapag pasado ka na sa N5, alam mo na ang kalahati ng pundasyon para sa <strong>JLPT N4</strong>! Gamit ang iyong <strong>Nihongo N4 Starter App (200 Phrases)</strong>, mas madali ka nang makakapag-level up sa pang-araw-araw na usapang Japanese sa loob ng 6 na buwan.
+          </p>
+        </div>
+
+        <div class="border-l-4 border-sky-600 pl-3.5 py-1 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">
+            <span class="en">Milestone 3 • Career & Work Opportunities</span>
+            <span class="tl">Milestone 3 • Oportunidad sa Trabaho</span>
+          </span>
+          <h3 class="text-sm font-bold text-slate-900">
+            <span class="en">💼 Job Opportunities in Pampanga, Manila & Japan</span>
+            <span class="tl">💼 Trabaho sa Pampanga / Clark, Manila at Japan</span>
+          </h3>
+          <p class="en text-xs text-slate-700 leading-relaxed">
+            • <strong>In Pampanga / Clark / Manila:</strong> Entry-level roles at Japanese companies in Clark Freeport Zone, BPOs, and manufacturing firms value N5–N4 holders.<br>
+            • <strong>Working in Japan (SSW / Specified Skilled Worker):</strong> Passing JLPT N4 (or JFT-Basic) + a skills test opens doors to work legally in Japan in hospitality, caregiving, food service, or manufacturing!
+          </p>
+          <p class="tl text-xs text-slate-700 leading-relaxed">
+            • <strong>Sa Pampanga / Clark / Manila:</strong> Malaking plus ang N5–N4 sa mga Japanese companies sa Clark Freeport Zone, BPOs, at manufacturing.<br>
+            • <strong>Trabaho sa Japan (SSW Visa):</strong> Kapag naipasa mo na rin ang JLPT N4 (o JFT-Basic) + skills test, pwede ka nang mag-apply sa legal na trabaho sa Japan (tulad ng hospitality, caregiving, food service, o factory)!
+          </p>
+        </div>
+
+        <div class="border-l-4 border-rose-500 pl-3.5 py-1 space-y-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">
+            <span class="en">Milestone 4 • Travel & Real Conversations in Japan</span>
+            <span class="tl">Milestone 4 • Pagbiyahe at Pakikipag-usap sa Japan</span>
+          </span>
+          <h3 class="text-sm font-bold text-slate-900">
+            <span class="en">✈️ Enjoy Japan Without Fear!</span>
+            <span class="tl">✈️ Mag-enjoy sa Japan Nang Walang Kaba!</span>
+          </h3>
+          <p class="en text-xs text-slate-700 leading-relaxed">
+            With N5 & N4 skills, you can read train station signs, order at restaurants, shop, ask directions, and talk directly with Japanese friends and family—making every trip to Japan 10x more fun!
+          </p>
+          <p class="tl text-xs text-slate-700 leading-relaxed">
+            Sa tulong ng N5 at N4, makakabasa ka na ng signboards sa train station, makaka-order nang mag-isa sa restaurant, makakapagtanong ng direksyon, at makakausap ang mga Hapon nang direkta!
+          </p>
+        </div>
+      </div>
+
+      <!-- Daily Encouragement Card -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center space-y-1.5">
+        <div class="text-2xl">🌟🎌🌟</div>
+        <p class="text-sm font-extrabold text-amber-950">"Chiisana ippo ga, ookina mirai o tsukuru."</p>
+        <p class="text-xs font-semibold text-indigo-700 jp">「小さな 一歩が、大きな 未来を 作る。」</p>
+        <p class="en text-xs text-slate-700">Small steps today build a big future tomorrow. Keep going—I'm always cheering for you!</p>
+        <p class="tl text-xs text-amber-950 font-medium">Ang maliliit na hakbang ngayon ay bumubuo ng magandang kinabukasan. Tuloy lang—palagi kitang sinusuportahan!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation (4 Tabs) -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
+    <div class="max-w-md mx-auto grid grid-cols-4 h-16">
+      <button onclick="showTab('overview')" id="btn-overview" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold">
+        <span class="text-lg">📘</span>
+        <span class="text-[10px]">Exam Info</span>
+      </button>
+      <button onclick="showTab('study')" id="btn-study" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-lg">⚡</span>
+        <span class="text-[10px]">Fast & Links</span>
+      </button>
+      <button onclick="showTab('travel')" id="btn-travel" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-lg">🚌</span>
+        <span class="text-[10px]">Dau➔Manila</span>
+      </button>
+      <button onclick="showTab('future')" id="btn-future" class="nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium">
+        <span class="text-lg">🚀</span>
+        <span class="text-[10px]">After N5</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const CHK_KEY = "jlpt_n5_pampanga_checklist_v4";
+    const LANG_KEY = "jlpt_n5_pampanga_lang_v4";
+
+    function setLang(mode) {
+      document.body.classList.remove("lang-both", "lang-en", "lang-tl");
+      document.body.classList.add("lang-" + mode);
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.className = "lang-btn py-1.5 px-2 rounded-lg text-white/90 hover:bg-white/10 transition";
+      });
+      document.getElementById("lbtn-" + mode).className = "lang-btn py-1.5 px-2 rounded-lg bg-white text-indigo-800 shadow-2xs transition";
+
+      try { localStorage.setItem(LANG_KEY, mode); } catch (_) {}
+    }
+
+    function showTab(name) {
+      document.querySelectorAll(".tab-sec").forEach(s => s.classList.add("hidden"));
+      document.getElementById("sec-" + name).classList.remove("hidden");
+      document.querySelectorAll(".nav-tab").forEach(b => {
+        b.className = "nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium";
+      });
+      document.getElementById("btn-" + name).className = "nav-tab flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function saveChecks() {
+      const states = Array.from(document.querySelectorAll("#checklist-box input")).map(cb => cb.checked);
+      try { localStorage.setItem(CHK_KEY, JSON.stringify(states)); } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if (savedLang && ["both", "en", "tl"].includes(savedLang)) {
+          setLang(savedLang);
+        }
+        const saved = JSON.parse(localStorage.getItem(CHK_KEY) || "[]");
+        document.querySelectorAll("#checklist-box input").forEach((cb, idx) => {
+          if (saved[idx]) cb.checked = true;
+        });
+      } catch (_) {}
+    }
+
+    function resetChecklist() {
+      document.querySelectorAll("#checklist-box input").forEach(cb => cb.checked = false);
+      saveChecks();
+    }
+
+    window.addEventListener("DOMContentLoaded", loadState);
+  </script>
+</body>
+</html>
